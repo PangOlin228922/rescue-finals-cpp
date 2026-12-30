@@ -214,7 +214,13 @@ int gcdIter(int p, int q) {
       title: '遞迴呼叫次數與執行追蹤',
       prompt: '追蹤 gcdRec(48, 18)（依上題定義：if (p % q == 0) return q; else return gcdRec(q, p % q);），寫出回傳值與總共呼叫 gcdRec 的次數。',
       mockTitle: 'GCD 遞迴呼叫深度追蹤',
-      mockPrompt: '依 if (p%q==0) return q; else return gcdRec(q, p%q); 計算 gcdRec(48, 18) 的回傳值與總呼叫次數。',
+      mockPrompt: '依下方遞迴函式計算 gcdRec(48, 18) 的回傳值與總呼叫次數。',
+      code:
+`int gcdRec(int p, int q) {
+    if (p % q == 0) return q;
+    return gcdRec(q, p % q);
+}
+// 追蹤呼叫：gcdRec(48, 18);`,
       fields: [
         { label: 'gcdRec(48, 18) 回傳值', accept: ['6'], mode: 'num' },
         { label: '總呼叫次數（含最初的 gcdRec(48, 18)）', accept: ['3'], mode: 'num' }

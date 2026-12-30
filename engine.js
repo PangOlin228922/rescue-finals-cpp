@@ -452,6 +452,110 @@
       const profile = getAssistProfile(activeLevel);
       const showTokens = !mockMode && profile.showTokens && Array.isArray(p.tokens) && p.tokens.length > 0;
 
+      // 唯讀程式碼區塊（附逐行 // 註解筆記，題目本體維持唯讀不可修改）
+      function createAnnotatableCodeEl(codeText) {
+        const card = document.createElement('div');
+        card.className = 'trace-code-card';
+
+        const bar = document.createElement('div');
+        bar.className = 'trace-code-bar';
+        bar.innerHTML = `
+          <div class="trace-code-bar-left">
+            <span class="trace-ro-badge">🔒 唯讀程式碼</span>
+            <span>可在每行右側寫 <code>//</code> 追蹤註解（僅供筆記，不影響評分）</span>
+          </div>
+          <button type="button" class="trace-clear-btn">🧹 清空註解</button>
+        `;
+        card.appendChild(bar);
+
+        const linesWrap = document.createElement('div');
+        linesWrap.className = 'trace-code-lines';
+        const linesInner = document.createElement('div');
+        linesInner.className = 'trace-lines-inner';
+        const lines = String(codeText || '').replace(/\r\n/g, '\n').split('\n');
+        const inputs = [];
+
+        lines.forEach((lineStr, idx) => {
+          const row = document.createElement('div');
+          row.className = 'trace-row';
+          row.dataset.lineIdx = String(idx);
+
+          const ln = document.createElement('span');
+          ln.className = 'trace-ln';
+          ln.textContent = String(idx + 1);
+
+          const codeSpan = document.createElement('code');
+          codeSpan.className = 'trace-code-text';
+          codeSpan.textContent = lineStr === '' ? ' ' : lineStr;
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'trace-note-toggle';
+          toggleBtn.textContent = '+ //';
+          toggleBtn.title = '在此行寫註解';
+
+          const noteWrap = document.createElement('div');
+          noteWrap.className = 'trace-note-wrap';
+          const slash = document.createElement('span');
+          slash.className = 'trace-note-slash';
+          slash.textContent = '//';
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'trace-note-input';
+          inp.autocomplete = 'off';
+          inp.spellcheck = false;
+          inp.placeholder = '寫註解...';
+          inp.setAttribute('aria-label', `第 ${idx + 1} 行註解`);
+
+          inp.addEventListener('input', () => {
+            row.classList.toggle('has-note', inp.value.trim().length > 0);
+          });
+          inp.addEventListener('blur', () => {
+            if (!inp.value.trim()) row.classList.remove('note-open');
+          });
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const nextInp = inputs[idx + 1];
+              if (nextInp) {
+                const nextRow = nextInp.closest('.trace-row');
+                if (nextRow) nextRow.classList.add('note-open');
+                nextInp.focus();
+              } else {
+                inp.blur();
+              }
+            }
+          });
+
+          toggleBtn.addEventListener('click', () => {
+            row.classList.add('note-open');
+            inp.focus();
+          });
+
+          noteWrap.appendChild(slash);
+          noteWrap.appendChild(inp);
+          row.appendChild(ln);
+          row.appendChild(codeSpan);
+          row.appendChild(toggleBtn);
+          row.appendChild(noteWrap);
+          linesInner.appendChild(row);
+          inputs.push(inp);
+        });
+
+        linesWrap.appendChild(linesInner);
+
+        bar.querySelector('.trace-clear-btn').addEventListener('click', () => {
+          inputs.forEach(inp => {
+            inp.value = '';
+            const r = inp.closest('.trace-row');
+            if (r) r.classList.remove('has-note', 'note-open');
+          });
+        });
+
+        card.appendChild(linesWrap);
+        return card;
+      }
+
       // 選用視覺化前置區塊（SVG 或陣列/結構示意圖）
       if (p.visualHtml) {
         const vis = document.createElement('div');
@@ -513,6 +617,9 @@
         });
       } else if (p.type === 'table-fill') {
         caption.textContent = mockMode ? '填寫表格中所有空欄後送出檢查' : '依題目逐步計算並填寫表格中的所有空白欄位';
+        if (p.code) {
+          body.appendChild(createAnnotatableCodeEl(p.code));
+        }
         const wrap = document.createElement('div');
         wrap.className = 'table-scroll';
         let html = '<table class="grid-table"><thead><tr>';
@@ -573,10 +680,7 @@
       } else if (p.type === 'choice') {
         caption.textContent = mockMode ? '選擇唯一正確選項（模擬訓練單選題一次定勝負）' : '選擇最正確的選項後送出檢查（或直接點擊送出）';
         if (p.code) {
-          const shell = document.createElement('div');
-          shell.className = 'code-shell';
-          shell.innerHTML = `<pre>${escHtml(p.code)}</pre>`;
-          body.appendChild(shell);
+          body.appendChild(createAnnotatableCodeEl(p.code));
         }
         const list = document.createElement('div');
         list.className = 'choice-list';
@@ -599,10 +703,7 @@
       } else if (p.type === 'match') {
         caption.textContent = mockMode ? '為每個項目選擇對應結果後送出檢查' : '請為左側每個 C/C++ 表示式或語法選擇正確的對應意義';
         if (p.code) {
-          const shell = document.createElement('div');
-          shell.className = 'code-shell';
-          shell.innerHTML = `<pre>${escHtml(p.code)}</pre>`;
-          body.appendChild(shell);
+          body.appendChild(createAnnotatableCodeEl(p.code));
         }
         const list = document.createElement('div');
         list.className = 'match-list';
@@ -621,10 +722,7 @@
       } else if (p.type === 'output-input') {
         caption.textContent = mockMode ? '追蹤程式後輸入精確結果並送出檢查' : '追蹤程式執行結果，填入各欄位答案';
         if (p.code) {
-          const shell = document.createElement('div');
-          shell.className = 'code-shell';
-          shell.innerHTML = `<pre>${escHtml(p.code)}</pre>`;
-          body.appendChild(shell);
+          body.appendChild(createAnnotatableCodeEl(p.code));
         }
         const wrap = document.createElement('div');
         wrap.className = 'output-box-wrap';

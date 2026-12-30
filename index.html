@@ -621,6 +621,181 @@
       border-left: 3px solid #60a5fa;
     }
 
+    /* 追蹤程式碼專用：唯讀題目 + 逐行 // 註解筆記 */
+    .trace-code-card {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 11px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+    }
+
+    .trace-code-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .trace-code-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trace-ro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+
+    .trace-clear-btn {
+      appearance: none;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+
+    .trace-clear-btn:hover {
+      border-color: #94a3b8;
+      color: #ffffff;
+      background: #1e293b;
+    }
+
+    .trace-code-lines {
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+
+    .trace-lines-inner {
+      display: flex;
+      flex-direction: column;
+      min-width: 100%;
+      width: max-content;
+    }
+
+    .trace-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 14px;
+      min-height: 28px;
+      transition: background 0.12s ease;
+    }
+
+    .trace-row:hover {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .trace-ln {
+      width: 24px;
+      flex-shrink: 0;
+      text-align: right;
+      font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+      font-size: 12px;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .trace-code-text {
+      font-family: "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre;
+      flex: 1 0 auto;
+    }
+
+    .trace-note-toggle {
+      display: none;
+      appearance: none;
+      border: 1px dashed #475569;
+      background: transparent;
+      color: #86efac;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .trace-note-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 230px;
+      max-width: 260px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.55);
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .trace-note-wrap:focus-within {
+      border-color: #4ade80;
+      background: #052e16;
+    }
+
+    .trace-row.has-note .trace-note-wrap {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(20, 83, 45, 0.42);
+    }
+
+    .trace-note-slash {
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #64748b;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .trace-row.has-note .trace-note-slash,
+    .trace-note-wrap:focus-within .trace-note-slash {
+      color: #4ade80;
+    }
+
+    .trace-note-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #86efac;
+      font-family: "Cascadia Code", Consolas, "Microsoft JhengHei", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+      padding: 1px 0;
+    }
+
+    .trace-note-input::placeholder {
+      color: #475569;
+      font-weight: 500;
+    }
+
     .code-blank-input {
       display: inline-block;
       min-width: 92px;
@@ -1384,6 +1559,17 @@
       .mode-btn { padding: 6px 10px; font-size: 12px; }
       .code-shell { padding: 11px 12px; font-size: 12.5px; }
       .code-blank-input { min-width: 74px; font-size: 12.5px; }
+      .trace-lines-inner { width: 100%; min-width: 0; }
+      .trace-row { flex-wrap: wrap; align-items: flex-start; gap: 6px; padding: 5px 10px; }
+      .trace-ln { padding-top: 2px; }
+      .trace-code-text { font-size: 12px; flex: 1 1 0; min-width: 0; white-space: pre-wrap; word-break: break-word; overflow-x: visible; }
+      .trace-note-toggle { display: inline-flex; align-items: center; margin-top: 1px; }
+      .trace-row.note-open .trace-note-toggle,
+      .trace-row.has-note .trace-note-toggle { display: none; }
+      .trace-note-wrap { display: none; flex: 0 0 calc(100% - 30px); max-width: calc(100% - 30px); margin-left: 30px; }
+      .trace-row.note-open .trace-note-wrap,
+      .trace-row.has-note .trace-note-wrap { display: flex; }
+      .trace-note-input { font-size: 14px; }
       .match-row { flex-direction: column; align-items: stretch; }
       .match-select { min-width: 0; width: 100%; }
       .cell-input { width: 56px; font-size: 12px; }

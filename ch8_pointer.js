@@ -213,7 +213,7 @@ p1 = &a; *p1 = ${isHard ? '*p2 * 2' : '*p2 + 3'};             // 步驟 3`;
       prompt: '依據下方 C 程式（假設 &a = 0x100, &b = 0x200），填寫每個步驟執行結束後各變數與依址取值的值。',
       mockTitle: '指標變數狀態追蹤表',
       mockPrompt: '假設 &a = 0x100、&b = 0x200，填寫下方各步驟結束後的狀態。',
-      visualHtml: `<div class="code-shell"><pre>${E.escHtml(code)}</pre></div>`,
+      code,
       firstColHead: true,
       headers: ['執行完畢', 'a', 'b', 'p1 (位址)', '*p1', '*p2'],
       rows: [
