@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搶救期末考｜程式設計 (C/C++) 互動闖關平台</title>
+  <meta name="description" content="搶救程式設計期末考！涵蓋 Ch6 數字陣列與矩陣、Ch7 字元與字串、Ch8 指標與動態記憶體、Ch9 結構與自我參考、遞迴與期末上機實戰及第七模式最高規格模擬訓練。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Consolas,monospace' font-size='28' font-weight='800' fill='%23ffffff'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #d9dde5;
+      --border-strong: #9aa3b2;
+      --text: #111827;
+      --text-muted: #525d6f;
+      --ink: #111111;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #86efac;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fcd34d;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --purple-border: #c4b5fd;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --star-gold: #f59e0b;
+      --star-empty: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    code, pre, .mono {
+      font-family: "Cascadia Code", "Fira Code", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .app {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== 頂部主主題導覽列 ==================== */
+    .subject-nav-card {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #ffffff 0%, #f8faff 100%);
+      border-color: #cbd5e1;
+    }
+
+    .subject-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.02em;
+    }
+
+    .subject-brand .sub-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .subject-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .subject-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .subject-tab:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .subject-tab.active {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .subject-tab.mock-tab {
+      border-color: #fca5a5;
+      color: #991b1b;
+      background: #fef2f2;
+    }
+
+    .subject-tab.mock-tab.active {
+      background: linear-gradient(135deg, #991b1b, #4c1d95);
+      border-color: #7f1d1d;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(153, 27, 27, 0.3);
+    }
+
+    /* ==================== 主題標題卡與子模式切換 ==================== */
+    .header-card {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active { background: var(--text); color: #ffffff; box-shadow: var(--shadow-sm); }
+    .mode-btn.challenge-active {
+      background: linear-gradient(135deg, #1d4ed8, #4338ca);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    /* 通用按鈕與工具列 */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: #1e40af; }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #166534; }
+    .btn.danger:hover:not(:disabled) { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
+
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #eceff4;
+    }
+
+    .sub-tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .sub-tab-btn:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+    .sub-tab-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    /* ==================== 憤怒鳥風格選關地圖 ==================== */
+    .map-card {
+      padding: 20px 22px 22px;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 34%, #f8fafc 100%);
+      border-color: #bfdbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .map-world-title h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .map-world-title p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .map-summary-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .star-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #b45309;
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    @media (max-width: 720px) {
+      .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    }
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes frontierGlow {
+      0%, 100% { box-shadow: 0 5px 0 #1e3a8a, 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 5px 0 #1e3a8a, 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+
+    .level-tile {
+      position: relative;
+      appearance: none;
+      border: 2px solid transparent;
+      border-radius: 15px;
+      padding: 12px 8px 10px;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    .level-tile.cleared {
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 5px 0 #d97706, 0 8px 16px rgba(217, 119, 6, 0.14);
+      color: #78350f;
+    }
+
+    .level-tile.cleared:hover { transform: translateY(-3px); }
+
+    .level-tile.current {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-color: #1e40af;
+      color: #ffffff;
+      animation: frontierGlow 2.2s infinite;
+    }
+
+    .level-tile.current:hover { transform: translateY(-3px); filter: brightness(1.05); }
+
+    .level-tile.locked {
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8;
+      color: #64748b;
+      cursor: not-allowed;
+      opacity: 0.82;
+    }
+
+    .level-tile.locked.shake { animation: tileShake 0.35s ease; }
+
+    .tile-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .level-tile.cleared .tile-tag { background: rgba(245, 158, 11, 0.18); color: #92400e; }
+    .level-tile.current .tile-tag { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .level-tile.locked .tile-tag { background: rgba(148, 163, 184, 0.22); color: #64748b; }
+
+    .tile-number { font-size: 28px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .tile-lock { font-size: 22px; line-height: 1.1; }
+    .tile-stars { display: flex; align-items: center; gap: 3px; font-size: 15px; line-height: 1; }
+    .star-on { color: #f59e0b; }
+    .star-off { color: rgba(148, 163, 184, 0.55); }
+    .level-tile.current .star-off { color: rgba(255, 255, 255, 0.45); }
+
+    .map-toast {
+      display: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .map-toast.visible { display: block; }
+
+    .map-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .world-pager { display: inline-flex; align-items: center; gap: 8px; }
+    .world-page-label { font-size: 13px; font-weight: 700; color: var(--text); min-width: 140px; text-align: center; }
+
+    .hint-roadmap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .roadmap-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    /* ==================== 闖關任務卡與互動答題區 ==================== */
+    .challenge-card {
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-color: #c7d2fe;
+      background: linear-gradient(180deg, #f8faff 0%, #ffffff 42%);
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tier-pill.tier-hard { border-color: var(--warning-border); background: var(--warning-soft); color: var(--warning); }
+    .tier-pill.tier-extreme { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+
+    .assist-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .assist-dots { display: inline-flex; gap: 3px; }
+    .assist-dot { width: 7px; height: 7px; border-radius: 50%; background: #e2e8f0; }
+    .assist-dot.on { background: var(--accent); }
+    .assist-dot.on.low { background: var(--warning); }
+
+    .challenge-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .challenge-metrics strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .puzzle-head {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .puzzle-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .puzzle-prompt {
+      font-size: 14px;
+      color: #1e293b;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .puzzle-hint-box {
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .puzzle-solution-box {
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #14532d;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .feedback-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .feedback-banner.visible { display: flex; }
+    .feedback-banner.success { background: var(--success-soft); border: 1.5px solid var(--success-border); color: var(--success); }
+    .feedback-banner.error { background: var(--danger-soft); border: 1.5px solid var(--danger-border); color: var(--danger); }
+    .feedback-banner.info { background: var(--accent-soft); border: 1.5px solid var(--accent-border); color: var(--accent); }
+
+    .work-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eceff4;
+    }
+
+    /* ==================== 程式碼區塊與填空欄位 ==================== */
+    .code-shell {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 11px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.85;
+      border: 1px solid #1e293b;
+      position: relative;
+    }
+
+    .code-shell pre {
+      margin: 0;
+      white-space: pre;
+      font-family: "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+    }
+
+    .code-line { display: block; min-height: 1.5em; }
+    .code-line.is-active {
+      background: rgba(59, 130, 246, 0.28);
+      margin: 0 -16px;
+      padding: 0 16px;
+      border-left: 3px solid #60a5fa;
+    }
+
+    .code-blank-input {
+      display: inline-block;
+      min-width: 92px;
+      width: auto;
+      padding: 2px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 2px solid #60a5fa;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+      vertical-align: baseline;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .code-blank-input:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.28);
+      background: #0b1220;
+    }
+
+    .code-blank-input.is-ok { border-color: #4ade80; background: #052e16; color: #bbf7d0; }
+    .code-blank-input.is-bad { border-color: #f87171; background: #450a0a; color: #fecaca; }
+
+    .token-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px dashed var(--accent-border);
+    }
+
+    .token-bank-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .token-chip {
+      appearance: none;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .token-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* ==================== 互動表格、矩陣、記憶體格、SVG ==================== */
+    .visual-stage {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .grid-table {
+      border-collapse: collapse;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+
+    .grid-table th, .grid-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 10px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    .grid-table td.row-head {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #334155;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .cell-input {
+      width: 72px;
+      max-width: 100%;
+      padding: 5px 6px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      text-align: center;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .cell-input.wide { width: 112px; }
+    .cell-input.is-ok { border-color: #15803d; background: #f0fdf4; color: #14532d; }
+    .cell-input.is-bad { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+
+    .adj-toggle-btn {
+      width: 38px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+      font-family: Consolas, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .adj-toggle-btn.is-one {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .adj-toggle-btn.is-ok { border-color: #15803d; box-shadow: 0 0 0 2px rgba(21,128,61,0.2); }
+    .adj-toggle-btn.is-bad { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+    /* 陣列／字串方塊 */
+    .array-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 6px 2px;
+    }
+
+    .arr-cell {
+      min-width: 64px;
+      padding: 8px 8px 6px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .arr-cell.clickable { cursor: pointer; }
+    .arr-cell.clickable:hover { border-color: #2563eb; transform: translateY(-2px); }
+    .arr-cell.is-left { border-color: #0284c7; background: #e0f2fe; }
+    .arr-cell.is-right { border-color: #7c3aed; background: #f3e8ff; }
+    .arr-cell.is-mid { border-color: #d97706; background: #fef3c7; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+    .arr-cell.is-hit { border-color: #15803d; background: #dcfce7; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.22); }
+    .arr-cell.is-dim { opacity: 0.36; background: #f1f5f9; }
+    .arr-cell.is-null { border-style: dashed; border-color: #dc2626; background: #fef2f2; }
+    .arr-cell.is-nl { border-style: dashed; border-color: #d97706; background: #fffbeb; }
+
+    .arr-idx { font-size: 11px; font-weight: 800; color: #64748b; font-family: Consolas, monospace; }
+    .arr-val { font-size: 18px; font-weight: 900; color: #0f172a; font-family: Consolas, monospace; }
+    .arr-tag { font-size: 10.5px; font-weight: 800; color: #2563eb; min-height: 14px; }
+
+    /* 選項卡片（單選與分類配對） */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-opt {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.48;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .choice-opt:hover:not(:disabled) { border-color: #2563eb; background: #eff6ff; }
+    .choice-opt.is-selected { border-color: #2563eb; background: #dbeafe; color: #1e3a8a; }
+    .choice-opt.is-correct { background: #dcfce7; border-color: #15803d; color: #14532d; }
+    .choice-opt.is-wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .choice-opt.is-selected .opt-letter { background: #2563eb; color: #ffffff; }
+    .choice-opt.is-correct .opt-letter { background: #15803d; color: #ffffff; }
+    .choice-opt.is-wrong .opt-letter { background: #dc2626; color: #ffffff; }
+
+    /* 配對下拉列 */
+    .match-list { display: flex; flex-direction: column; gap: 10px; }
+    .match-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .match-left {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .match-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 200px;
+      font-family: inherit;
+    }
+    .match-select.is-ok { border-color: #15803d; background: #f0fdf4; color: #14532d; }
+    .match-select.is-bad { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+
+    /* 輸出預測欄位 */
+    .output-box-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .output-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1.5px solid #94a3b8;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .output-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+    .output-input.is-ok { border-color: #15803d; background: #f0fdf4; }
+    .output-input.is-bad { border-color: #dc2626; background: #fef2f2; }
+
+    /* 沙盒卡片元件 */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .sandbox-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sandbox-panel h3 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .pill-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .svg-box {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow-x: auto;
+      padding: 8px;
+      text-align: center;
+    }
+    .svg-box svg { max-width: 100%; height: auto; display: inline-block; }
+
+    /* 遞迴呼叫堆疊視覺化 */
+    .stack-frames {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      min-height: 150px;
+    }
+    .stack-frame {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .stack-frame.is-base { border-color: #15803d; background: #dcfce7; color: #14532d; }
+    .stack-frame.is-popping { border-color: #d97706; background: #fef3c7; color: #92400e; }
+
+    /* ==================== 第七模式：模擬訓練 ==================== */
+    .mock-banner {
+      padding: 12px 16px;
+      border-color: #991b1b;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4c1d95 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mock-banner-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .mock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .mock-pill.strict { background: #dc2626; }
+
+    .mock-decoy-bar {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 10px;
+      line-height: 1.5;
+    }
+
+    .mock-result-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .mock-result-bar.success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .mock-result-bar.error { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    .mock-hero {
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .mock-hero-head h1 { font-size: 22px; margin: 0 0 6px; }
+    .mock-hero-head p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+
+    .mock-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+    }
+    .mock-stat-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mock-stat-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .mock-stat-val { font-size: 22px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .mock-rules-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mock-rule-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    /* 模擬訓練進行中：嚴格隱藏所有教學說明、提示按鈕、解答按鈕與候選提示庫 */
+    .mock-exam-active > div[id^="subject-"] > .header-card,
+    .mock-exam-active .challenge-top,
+    .mock-exam-active .token-bank,
+    .mock-exam-active .puzzle-hint-box,
+    .mock-exam-active .puzzle-solution-box,
+    .mock-exam-active .btn-mod-hint,
+    .mock-exam-active .btn-mod-solution,
+    .mock-exam-active .btn-mod-reroll,
+    .mock-exam-active .btn-mod-next {
+      display: none !important;
+    }
+
+    /* ==================== 過關抽考彈窗 (StageQuiz) ==================== */
+    .quiz-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .quiz-modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .quiz-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quiz-q-text {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.55;
+    }
+
+    .quiz-explain {
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    .quiz-explain.ok { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+    .quiz-explain.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+
+    /* ==================== 手機版響應式微調 ==================== */
+    @media (max-width: 640px) {
+      body { padding: 10px 10px 36px; }
+      .subject-nav-card { padding: 10px 12px; }
+      .subject-tab { padding: 6px 9px; font-size: 12px; }
+      .header-card, .map-card, .challenge-card, .work-card { padding: 12px 13px; }
+      .title-group h1 { font-size: 16px; }
+      .mode-btn { padding: 6px 10px; font-size: 12px; }
+      .code-shell { padding: 11px 12px; font-size: 12.5px; }
+      .code-blank-input { min-width: 74px; font-size: 12.5px; }
+      .match-row { flex-direction: column; align-items: stretch; }
+      .match-select { min-width: 0; width: 100%; }
+      .cell-input { width: 56px; font-size: 12px; }
+      .cell-input.wide { width: 88px; }
+      .arr-cell { min-width: 52px; padding: 6px 5px; }
+      .arr-val { font-size: 15px; }
+      .mock-hero { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 頂層七模式導覽列 -->
+    <div class="card subject-nav-card">
+      <div class="subject-brand">
+        <span>搶救期末考</span>
+        <span class="sub-tag">程式設計 C/C++ 七模式實戰</span>
+      </div>
+      <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
+        <button id="btn-subject-arr" class="subject-tab active" role="tab">Ch6 數字陣列</button>
+        <button id="btn-subject-str" class="subject-tab" role="tab">Ch7 字元字串</button>
+        <button id="btn-subject-ptr" class="subject-tab" role="tab">Ch8 指標追蹤</button>
+        <button id="btn-subject-dyn" class="subject-tab" role="tab">Ch8 動態與雙重指標</button>
+        <button id="btn-subject-stc" class="subject-tab" role="tab">Ch9 結構與鏈結</button>
+        <button id="btn-subject-lab" class="subject-tab" role="tab">上機實戰＆遞迴</button>
+        <button id="btn-subject-mock" class="subject-tab mock-tab" role="tab">模擬訓練</button>
+      </div>
+    </div>
+
+    <!-- 第七模式：模擬訓練考場橫幅 -->
+    <div id="mock-exam-banner" class="card mock-banner hidden">
+      <div class="mock-banner-top">
+        <div class="mock-banner-badges">
+          <span class="mock-pill strict">模擬訓練｜最高規格</span>
+          <span id="mock-round-badge" class="mock-pill">第 1 題</span>
+          <span class="mock-pill">無提示・盲改</span>
+          <span class="mock-pill">⏱ <span id="mock-timer-text">00:00</span></span>
+        </div>
+        <div class="controls-group">
+          <button id="btn-mock-reroll" type="button" class="btn">🎲 換抽一題</button>
+          <button id="btn-mock-exit" type="button" class="btn danger">✕ 結束模擬訓練</button>
+        </div>
+      </div>
+      <div id="mock-decoy-note" class="mock-decoy-bar"></div>
+      <div id="mock-result-bar" class="mock-result-bar hidden">
+        <span id="mock-result-text"></span>
+        <button id="btn-mock-next-q" type="button" class="btn primary hidden">🎲 抽下一題 →</button>
+      </div>
+    </div>
+
+    <!-- 模式 1 ~ 模式 6 主題容器（由各模組透過 ProgEngine 渲染） -->
+    <div id="subject-arr" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div id="subject-str" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div id="subject-ptr" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div id="subject-dyn" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div id="subject-stc" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+    <div id="subject-lab" class="hidden" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+    <!-- 模式 7：模擬訓練首頁儀表板 -->
+    <div id="subject-mock" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card mock-hero">
+        <div class="mock-hero-head">
+          <h1>模擬訓練（最高規格・無提示盲測）</h1>
+          <p>
+            從模式 1～6（Ch6 數字陣列與矩陣、Ch7 字元字串、Ch8 指標追蹤、Ch8 動態配置與雙重指標、Ch9 結構與自我參考、期末上機實戰＆遞迴）中隨機抽取 <strong>1 題最高規格考題</strong>。
+            本模式移除所有提示按鈕、候選字詞庫、標準解答與教學說明，並以盲改方式評分。
+          </p>
+        </div>
+
+        <div class="mock-rules-list">
+          <span class="mock-rule-chip">跨 6 章節隨機單題抽考</span>
+          <span class="mock-rule-chip">零提示・無候選字庫・無解答</span>
+          <span class="mock-rule-chip">最高難度題庫規格</span>
+          <span class="mock-rule-chip">實戰考場環境干擾資訊</span>
+          <span class="mock-rule-chip">答錯不揭露錯誤位置（自行排查）</span>
+        </div>
+
+        <div class="mock-stats-grid">
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">累計作答題數</span>
+            <span id="mock-stat-attempted" class="mock-stat-val">0</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">累計通過題數</span>
+            <span id="mock-stat-passed" class="mock-stat-val">0</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">首次送出即通過率</span>
+            <span id="mock-stat-first-rate" class="mock-stat-val">0%</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">目前連勝</span>
+            <span id="mock-stat-streak" class="mock-stat-val">0</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">歷史最高連勝</span>
+            <span id="mock-stat-best-streak" class="mock-stat-val">0</span>
+          </div>
+        </div>
+
+        <div class="controls-group">
+          <button id="btn-mock-start" type="button" class="btn primary" style="padding:10px 20px;font-size:14.5px;">🎲 立即抽一題開始模擬訓練</button>
+          <button id="btn-mock-reset-stats" type="button" class="btn danger">重置模擬戰績</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 過關抽考彈窗 -->
+  <div id="stage-quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-label="過關考點抽考">
+    <div class="quiz-modal">
+      <div class="quiz-header">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="quiz-subject-badge" class="quiz-badge">Ch6 考點抽考</span>
+          <span id="quiz-progress-text" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">第 1 / 2 題</span>
+        </div>
+        <button id="btn-quiz-close" type="button" class="btn">跳過抽考</button>
+      </div>
+      <div id="quiz-sec-label" style="font-size:12px;font-weight:700;color:var(--accent);"></div>
+      <div id="quiz-q-text" class="quiz-q-text"></div>
+      <div id="quiz-options" class="choice-list"></div>
+      <div id="quiz-explain" class="quiz-explain hidden"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="btn-quiz-next" type="button" class="btn primary hidden">下一題 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模組腳本載入 -->
+  <script src="engine.js"></script>
+  <script src="quiz.js"></script>
+  <script src="ch6_array.js"></script>
+  <script src="ch7_string.js"></script>
+  <script src="ch8_pointer.js"></script>
+  <script src="ch8_dynmem.js"></script>
+  <script src="ch9_struct.js"></script>
+  <script src="final_lab.js"></script>
+  <script src="mock.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const SUBJECTS = ['arr', 'str', 'ptr', 'dyn', 'stc', 'lab', 'mock'];
+
+      window.switchSubject = function (targetId, opts) {
+        const keepMockTab = opts && opts.keepMockTab;
+        if (!keepMockTab && window.MockTraining && window.MockTraining.isActive() && targetId !== 'mock') {
+          window.MockTraining.exitMock(false);
+        }
+        SUBJECTS.forEach(id => {
+          const panel = document.getElementById('subject-' + id);
+          const tab = document.getElementById('btn-subject-' + id);
+          if (panel) panel.classList.toggle('hidden', id !== targetId);
+          if (tab) {
+            const isTabActive = keepMockTab ? (id === 'mock') : (id === targetId);
+            tab.classList.toggle('active', isTabActive);
+          }
+        });
+        if (targetId === 'mock' && window.MockTraining) {
+          window.MockTraining.render();
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        SUBJECTS.forEach(id => {
+          const tab = document.getElementById('btn-subject-' + id);
+          if (tab) {
+            tab.addEventListener('click', function () {
+              if (id === 'mock' && window.MockTraining && window.MockTraining.isActive()) {
+                window.MockTraining.exitMock(true);
+                return;
+              }
+              window.switchSubject(id);
+            });
+          }
+        });
+
+        if (window.StageQuiz) window.StageQuiz.init();
+        if (window.ArrayModule) window.ArrayModule.init();
+        if (window.StringModule) window.StringModule.init();
+        if (window.PointerModule) window.PointerModule.init();
+        if (window.DynMemModule) window.DynMemModule.init();
+        if (window.StructModule) window.StructModule.init();
+        if (window.FinalLabModule) window.FinalLabModule.init();
+        if (window.MockTraining) window.MockTraining.init();
+      });
+    })();
+  </script>
+</body>
+</html>
