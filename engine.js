@@ -23,9 +23,38 @@
       .replace(/"/g, '&quot;');
   }
 
-  // C/C++ 表達式寬鬆正規化（去除多餘空白，但保留關鍵字/識別字間單一空格）
+  // 清除不可見字元（零寬字元、BOM、NBSP、全形空白與非換行控制字元）
+  function stripInvisible(str) {
+    return String(str == null ? '' : str)
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+      .replace(/[\u00A0\u3000]/g, ' ');
+  }
+
+  // 移除最外層成對且多餘的小括號，例如 "((a+b))" -> "a+b"
+  function stripOuterParens(s) {
+    let cur = s;
+    while (cur.startsWith('(') && cur.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < cur.length; i++) {
+        if (cur[i] === '(') depth++;
+        else if (cur[i] === ')') {
+          depth--;
+          if (depth === 0 && i < cur.length - 1) {
+            wrapsAll = false;
+            break;
+          }
+        }
+      }
+      if (wrapsAll && depth === 0) cur = cur.slice(1, -1).trim();
+      else break;
+    }
+    return cur;
+  }
+
+  // C/C++ 表達式寬鬆正規化（去除不可見字元與多餘空白，保留關鍵字間單一空格）
   function normalizeCode(str) {
-    let s = String(str == null ? '' : str).trim();
+    let s = stripInvisible(str).trim();
     s = s.replace(/\s+/g, ' ');
     // 符號周圍空白移除，讓 "a[i] % 2 == 0" 與 "a[i]%2==0" 等價
     s = s.replace(/\s*([+\-*/%=!<>&|^,;:()[\]{}.?])\s*/g, '$1');
@@ -41,41 +70,105 @@
     return s.trim();
   }
 
-  // 輸出文字正規化（多個空白合併為單一空白，換行也視為空白或保留對照）
-  function normalizeOutput(str) {
-    return String(str == null ? '' : str)
-      .trim()
-      .replace(/\r\n/g, '\n')
-      .replace(/[ \t]+/g, ' ')
-      .replace(/\s*\n\s*/g, ' ')
+  // 輸出文字寬鬆切詞（忽略多餘換行、空白、Tab、全形空白與不可見字元，保留對應順序與位置）
+  function tokenizeOutput(str) {
+    const cleaned = stripInvisible(str)
+      .replace(/\\r\\n|\\n|\\r|\\t/g, ' ')
+      .replace(/\r\n|\r|\n|\t/g, ' ')
       .trim();
+    if (!cleaned) return [];
+    return cleaned.split(/\s+/).filter(Boolean);
+  }
+
+  // 輸出文字正規化（多個空白／換行／不可見字元統一摺疊為單一空白）
+  function normalizeOutput(str) {
+    return tokenizeOutput(str).join(' ');
+  }
+
+  // 寬鬆 AC 測資比對：只要每個對應位置印出正確內容即判定 AC（多印換行、空白、Tab、不可見字元不影響）
+  function compareOutputLoose(actualStr, expectedStr) {
+    const actTokens = tokenizeOutput(actualStr);
+    const expTokens = tokenizeOutput(expectedStr);
+    const tokenEqual = (a, b) => {
+      if (a === b || a.toLowerCase() === b.toLowerCase()) return true;
+      if (a !== '' && b !== '' && !isNaN(Number(a)) && !isNaN(Number(b))) {
+        return Number(a) === Number(b);
+      }
+      return false;
+    };
+
+    if (actTokens.length === expTokens.length && expTokens.length > 0) {
+      for (let i = 0; i < expTokens.length; i++) {
+        if (!tokenEqual(actTokens[i], expTokens[i])) {
+          return {
+            ok: false,
+            actualCount: actTokens.length,
+            expectedCount: expTokens.length,
+            mismatchIdx: i,
+            expectedToken: expTokens[i],
+            actualToken: actTokens[i]
+          };
+        }
+      }
+      return { ok: true, actualCount: actTokens.length, expectedCount: expTokens.length, mismatchIdx: -1 };
+    }
+
+    // 找出第一個位置不符處回報（供上機測資檢驗器定位）
+    const minLen = Math.min(actTokens.length, expTokens.length);
+    for (let i = 0; i < minLen; i++) {
+      if (!tokenEqual(actTokens[i], expTokens[i])) {
+        return {
+          ok: false,
+          actualCount: actTokens.length,
+          expectedCount: expTokens.length,
+          mismatchIdx: i,
+          expectedToken: expTokens[i],
+          actualToken: actTokens[i]
+        };
+      }
+    }
+    return {
+      ok: false,
+      actualCount: actTokens.length,
+      expectedCount: expTokens.length,
+      mismatchIdx: minLen,
+      expectedToken: expTokens[minLen] || '(無多餘輸出)',
+      actualToken: actTokens[minLen] || '(缺少輸出)'
+    };
   }
 
   function matchAnswer(userVal, acceptedList, mode) {
     const list = Array.isArray(acceptedList) ? acceptedList : [acceptedList];
     if (mode === 'output') {
       const u = normalizeOutput(userVal);
-      const uCompact = u.replace(/\s+/g, '');
+      if (!u) return false;
       return list.some(acc => {
         if (acc instanceof RegExp) return acc.test(u);
+        if (compareOutputLoose(userVal, acc).ok) return true;
         const a = normalizeOutput(acc);
-        return u === a || u.toLowerCase() === a.toLowerCase() || uCompact === a.replace(/\s+/g, '');
+        return u === a || u.toLowerCase() === a.toLowerCase();
       });
     }
     if (mode === 'hex') {
-      const u = String(userVal || '').trim().toUpperCase().replace(/^0X/, '');
+      const u = stripInvisible(userVal).trim().toUpperCase().replace(/^0X/, '');
       return list.some(acc => String(acc).trim().toUpperCase().replace(/^0X/, '') === u);
     }
     if (mode === 'num') {
-      const u = String(userVal || '').trim();
+      const tokens = tokenizeOutput(userVal);
+      const u = tokens.length === 1 ? tokens[0] : stripInvisible(userVal).trim();
       return list.some(acc => String(acc).trim() === u || (u !== '' && !isNaN(Number(u)) && Number(u) === Number(acc)));
     }
-    // 預設 code 模式
+    // 預設 code 模式：允許忽略多餘空白、不可見字元、非必要尾端分號與多餘外層括號
     const uNorm = normalizeCode(userVal);
     if (!uNorm) return false;
+    const uNoSemi = uNorm.replace(/;+$/, '');
+    const uUnwrap = stripOuterParens(uNoSemi);
     return list.some(acc => {
-      if (acc instanceof RegExp) return acc.test(uNorm);
-      return normalizeCode(acc) === uNorm;
+      if (acc instanceof RegExp) return acc.test(uNorm) || acc.test(uNoSemi);
+      const aNorm = normalizeCode(acc);
+      const aNoSemi = aNorm.replace(/;+$/, '');
+      const aUnwrap = stripOuterParens(aNoSemi);
+      return uNorm === aNorm || uNoSemi === aNoSemi || uUnwrap === aUnwrap;
     });
   }
 
@@ -737,6 +830,16 @@
         });
         body.appendChild(wrap);
         body.querySelectorAll('.output-input').forEach(inp => {
+          inp.addEventListener('paste', e => {
+            const text = (e.clipboardData || window.clipboardData)?.getData('text');
+            if (text && /[\r\n]/.test(text)) {
+              e.preventDefault();
+              const clean = normalizeOutput(text);
+              const start = inp.selectionStart ?? inp.value.length;
+              const end = inp.selectionEnd ?? inp.value.length;
+              inp.value = inp.value.slice(0, start) + clean + inp.value.slice(end);
+            }
+          });
           inp.addEventListener('keydown', e => {
             if (e.key === 'Enter') { e.preventDefault(); handleCheck(); }
           });
@@ -1052,8 +1155,11 @@
 
   window.ProgEngine = {
     escHtml,
+    stripInvisible,
     normalizeCode,
+    tokenizeOutput,
     normalizeOutput,
+    compareOutputLoose,
     matchAnswer,
     getAssistProfile,
     shuffleArray,

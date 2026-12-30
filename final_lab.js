@@ -6,13 +6,76 @@
   const E = window.ProgEngine;
 
   // =========================================================================
-  // 自由互動沙盒：遞迴呼叫堆疊動畫模擬器（pow(x, y) & gcd(P, Q)）
+  // 自由互動沙盒：Tab 1 遞迴呼叫堆疊動畫 ＋ Tab 2 上機實作 8 題寬鬆 AC 測資檢驗器
   // =========================================================================
+  const LAB_JUDGE_PROBLEMS = [
+    {
+      id: 1,
+      name: '題 1：遞迴與非遞迴計算 x^y',
+      desc: '輸入多組 x y（y >= 0），依序輸出 x 的 y 次方結果。',
+      sampleIn: '2 10\n3 0\n5 4\n',
+      sampleOut: '1024\n1\n625\n'
+    },
+    {
+      id: 2,
+      name: '題 2：遞迴與非遞迴計算 GCD(P, Q)',
+      desc: '輸入多組正整數 P Q，輸出最大公因數 GCD。',
+      sampleIn: '48 18\n100 75\n17 13\n',
+      sampleOut: '6\n25\n1\n'
+    },
+    {
+      id: 3,
+      name: '題 3：已排序字串陣列二分搜尋',
+      desc: '5 筆排序字串 apple banana cherry mango peach，依序查詢 cherry 與 grape（找到印索引 0-based，找不到印 Not Found）。',
+      sampleIn: '5\napple\nbanana\ncherry\nmango\npeach\ncherry\ngrape\n',
+      sampleOut: '2\nNot Found\n'
+    },
+    {
+      id: 4,
+      name: '題 4：動態字串連續數字總和',
+      desc: '輸入長度與字串，將字串中所有連續數字組成整數後相加。',
+      sampleIn: '12\nab12c305d7\n',
+      sampleOut: '324\n'
+    },
+    {
+      id: 5,
+      name: '題 5：英文句子單字個數計算',
+      desc: '輸入含多重空白的英文句子，輸出單字總數。',
+      sampleIn: '   Hello   C   programming   world!  \n',
+      sampleOut: '4\n'
+    },
+    {
+      id: 6,
+      name: '題 6：商品最高價與最低價（指標陣列 / 結構）',
+      desc: '輸入商品筆數與「名稱 價格」，依序輸出最高價商品與最低價商品（名稱 價格）。',
+      sampleIn: '4\nPen 25\nNotebook 120\nEraser 15\nBag 890\n',
+      sampleOut: 'Bag 890\nEraser 15\n'
+    },
+    {
+      id: 7,
+      name: '題 7：兩筆日期結構比較 (dd/mm/yyyy)',
+      desc: '輸入三組兩筆日期，依序輸出 Before / After / Same。',
+      sampleIn: '31/12/2025 01/01/2026\n15/06/2026 10/06/2026\n28/12/2026 28/12/2026\n',
+      sampleOut: 'Before\nAfter\nSame\n'
+    },
+    {
+      id: 8,
+      name: '題 8：CPE 10460 You can say 11（大數）',
+      desc: '讀入大數直到 0 結束，依題目格式輸出是否為 11 的倍數。',
+      sampleIn: '112233\n30800\n2937\n323455693\n0\n',
+      sampleOut: '112233 is a multiple of 11.\n30800 is a multiple of 11.\n2937 is a multiple of 11.\n323455693 is not a multiple of 11.\n'
+    }
+  ];
+
   function buildSandbox(container) {
+    let activeTab = 'stack';
     let fnType = 'pow';
     let argA = 2, argB = 4;
     let trace = [];
     let step = 0;
+    let judgeIdx = 0;
+    let userOutText = '';
+    let judgeVerdict = null;
 
     function buildTrace() {
       trace = [];
@@ -80,69 +143,155 @@
     }
 
     function render() {
-      const cur = trace[step] || { frames: [], note: '' };
-      const codeSnippet = fnType === 'pow'
-        ? `long long power(int x, int y) {\n    if (y == 0) return 1;\n    return x * power(x, y - 1);\n}`
-        : `int gcd(int p, int q) {\n    if (p % q == 0) return q;\n    return gcd(q, p % q);\n}`;
-
-      const framesHtml = cur.frames.map(f => {
-        const cls = f.status === 'base' ? 'stack-frame is-base' : (f.status === 'pop' ? 'stack-frame is-popping' : 'stack-frame');
-        const right = f.ret !== null ? `return ${f.ret}` : (f.status === 'base' ? 'Base Case!' : '等待子呼叫...');
-        return `<div class="${cls}"><span>${E.escHtml(f.label)}</span><span>${E.escHtml(right)}</span></div>`;
-      }).join('');
-
-      container.innerHTML = `
-        <div class="sandbox-panel">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-            <h3>遞迴呼叫堆疊（Call Stack）動畫模擬器（步驟 ${step + 1} / ${trace.length}）</h3>
-            <div class="controls-group">
-              <button type="button" class="btn ${fnType === 'pow' ? 'primary' : ''}" data-fn="pow">x^y 遞迴次方</button>
-              <button type="button" class="btn ${fnType === 'gcd' ? 'primary' : ''}" data-fn="gcd">GCD(P, Q) 輾轉相除</button>
-            </div>
-          </div>
-          <div class="controls-group">
-            <label style="font-size:13px;font-weight:700;">${fnType === 'pow' ? '底數 x：' : '整數 P：'}
-              <input type="number" class="cell-input" data-arg="a" value="${argA}" />
-            </label>
-            <label style="font-size:13px;font-weight:700;">${fnType === 'pow' ? '指數 y (0~6)：' : '整數 Q：'}
-              <input type="number" class="cell-input" data-arg="b" value="${argB}" />
-            </label>
-            <button type="button" class="btn" data-st="prev" ${step === 0 ? 'disabled' : ''}>‹ 上一步</button>
-            <button type="button" class="btn primary" data-st="next" ${step >= trace.length - 1 ? 'disabled' : ''}>下一步 ›</button>
-            <button type="button" class="btn" data-st="reset">↺ 重播</button>
-          </div>
-          <div class="sandbox-grid" style="align-items:start;">
-            <div class="code-shell"><pre>${E.escHtml(codeSnippet)}</pre></div>
-            <div>
-              <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:5px;">Call Stack（由下往上堆疊 Push，完成後由上往下 Pop）</div>
-              <div class="stack-frames">${framesHtml}</div>
-            </div>
-          </div>
-          <div style="padding:10px 13px;border-radius:8px;background:#ffffff;border:1px solid #bfdbfe;font-size:13.5px;font-weight:700;color:#1e3a8a;">
-            ${E.escHtml(cur.note)}
-          </div>
+      const tabsHtml = `
+        <div class="sub-tabs" style="padding-top:0;border-top:none;">
+          <button type="button" class="sub-tab-btn ${activeTab === 'stack' ? 'active' : ''}" data-lab-tab="stack">📚 遞迴 Call Stack 動畫</button>
+          <button type="button" class="sub-tab-btn ${activeTab === 'judge' ? 'active' : ''}" data-lab-tab="judge">🧪 上機 8 題寬鬆 AC 測資檢驗器</button>
         </div>
       `;
 
-      container.querySelectorAll('[data-fn]').forEach(btn => {
+      let bodyHtml = '';
+      if (activeTab === 'stack') {
+        const cur = trace[step] || { frames: [], note: '' };
+        const codeSnippet = fnType === 'pow'
+          ? `long long power(int x, int y) {\n    if (y == 0) return 1;\n    return x * power(x, y - 1);\n}`
+          : `int gcd(int p, int q) {\n    if (p % q == 0) return q;\n    return gcd(q, p % q);\n}`;
+
+        const framesHtml = cur.frames.map(f => {
+          const cls = f.status === 'base' ? 'stack-frame is-base' : (f.status === 'pop' ? 'stack-frame is-popping' : 'stack-frame');
+          const right = f.ret !== null ? `return ${f.ret}` : (f.status === 'base' ? 'Base Case!' : '等待子呼叫...');
+          return `<div class="${cls}"><span>${E.escHtml(f.label)}</span><span>${E.escHtml(right)}</span></div>`;
+        }).join('');
+
+        bodyHtml = `
+          <div class="sandbox-panel">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <h3>遞迴呼叫堆疊（Call Stack）動畫模擬器（步驟 ${step + 1} / ${trace.length}）</h3>
+              <div class="controls-group">
+                <button type="button" class="btn ${fnType === 'pow' ? 'primary' : ''}" data-fn="pow">x^y 遞迴次方</button>
+                <button type="button" class="btn ${fnType === 'gcd' ? 'primary' : ''}" data-fn="gcd">GCD(P, Q) 輾轉相除</button>
+              </div>
+            </div>
+            <div class="controls-group">
+              <label style="font-size:13px;font-weight:700;">${fnType === 'pow' ? '底數 x：' : '整數 P：'}
+                <input type="number" class="cell-input" data-arg="a" value="${argA}" />
+              </label>
+              <label style="font-size:13px;font-weight:700;">${fnType === 'pow' ? '指數 y (0~6)：' : '整數 Q：'}
+                <input type="number" class="cell-input" data-arg="b" value="${argB}" />
+              </label>
+              <button type="button" class="btn" data-st="prev" ${step === 0 ? 'disabled' : ''}>‹ 上一步</button>
+              <button type="button" class="btn primary" data-st="next" ${step >= trace.length - 1 ? 'disabled' : ''}>下一步 ›</button>
+              <button type="button" class="btn" data-st="reset">↺ 重播</button>
+            </div>
+            <div class="sandbox-grid" style="align-items:start;">
+              <div class="code-shell"><pre>${E.escHtml(codeSnippet)}</pre></div>
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:5px;">Call Stack（由下往上堆疊 Push，完成後由上往下 Pop）</div>
+                <div class="stack-frames">${framesHtml}</div>
+              </div>
+            </div>
+            <div style="padding:10px 13px;border-radius:8px;background:#ffffff;border:1px solid #bfdbfe;font-size:13.5px;font-weight:700;color:#1e3a8a;">
+              ${E.escHtml(cur.note)}
+            </div>
+          </div>
+        `;
+      } else {
+        const prob = LAB_JUDGE_PROBLEMS[judgeIdx];
+        const verdictHtml = judgeVerdict
+          ? (judgeVerdict.ok
+            ? `<div class="feedback-banner visible success">✓ AC！對應位置共 ${judgeVerdict.expectedCount} 項輸出完全正確（多餘換行、空白、Tab 與不可見字元已自動忽略）。</div>`
+            : `<div class="feedback-banner visible error">✕ WA：第 ${judgeVerdict.mismatchIdx + 1} 個輸出位置不符（預期：${E.escHtml(judgeVerdict.expectedToken)}｜實際：${E.escHtml(judgeVerdict.actualToken)}；共預期 ${judgeVerdict.expectedCount} 項、實際 ${judgeVerdict.actualCount} 項）。</div>`)
+          : '';
+
+        bodyHtml = `
+          <div class="sandbox-panel">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <h3>上機實作測資寬鬆 AC 檢驗器（自動忽略多餘換行／空白／不可見字元）</h3>
+              <select class="match-select" data-judge-sel>
+                ${LAB_JUDGE_PROBLEMS.map((p, i) => `<option value="${i}" ${i === judgeIdx ? 'selected' : ''}>${E.escHtml(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);font-weight:600;">${E.escHtml(prob.desc)}</div>
+            <div class="sandbox-grid">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                  <strong style="font-size:12.5px;color:#1e3a8a;">標準輸入測資 (stdin)</strong>
+                  <button type="button" class="btn" data-judge-copy>📋 複製測資</button>
+                </div>
+                <div class="code-shell" style="padding:10px 12px;"><pre>${E.escHtml(prob.sampleIn.trimEnd())}</pre></div>
+              </div>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;color:#15803d;margin-bottom:5px;">標準預期輸出（僅比對對應位置內容）</div>
+                <div class="code-shell" style="padding:10px 12px;"><pre>${E.escHtml(prob.sampleOut.trimEnd())}</pre></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label style="font-size:13px;font-weight:800;color:#0f172a;">貼上您的程式實際印出結果（多印換行、前後空白或 Tab 皆不影響 AC）：</label>
+              <textarea rows="4" class="output-input" data-judge-out placeholder="將終端機印出的結果貼到此處..." style="resize:vertical;line-height:1.5;">${E.escHtml(userOutText)}</textarea>
+            </div>
+            <div class="controls-group">
+              <button type="button" class="btn primary" data-judge-run>✓ 寬鬆比對測資 (判定 AC)</button>
+              <button type="button" class="btn danger" data-judge-clear>清空</button>
+            </div>
+            ${verdictHtml}
+          </div>
+        `;
+      }
+
+      container.innerHTML = tabsHtml + bodyHtml;
+
+      container.querySelectorAll('[data-lab-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
-          fnType = btn.dataset.fn;
-          if (fnType === 'pow') { argA = 2; argB = 4; } else { argA = 48; argB = 18; }
-          buildTrace();
+          activeTab = btn.dataset.labTab;
           render();
         });
       });
-      container.querySelectorAll('[data-arg]').forEach(inp => {
-        inp.addEventListener('change', e => {
-          if (inp.dataset.arg === 'a') argA = Number(e.target.value) || 0;
-          else argB = Number(e.target.value) || 0;
-          buildTrace();
-          render();
+
+      if (activeTab === 'stack') {
+        container.querySelectorAll('[data-fn]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            fnType = btn.dataset.fn;
+            if (fnType === 'pow') { argA = 2; argB = 4; } else { argA = 48; argB = 18; }
+            buildTrace();
+            render();
+          });
         });
-      });
-      container.querySelector('[data-st="prev"]').addEventListener('click', () => { if (step > 0) { step--; render(); } });
-      container.querySelector('[data-st="next"]').addEventListener('click', () => { if (step < trace.length - 1) { step++; render(); } });
-      container.querySelector('[data-st="reset"]').addEventListener('click', () => { step = 0; render(); });
+        container.querySelectorAll('[data-arg]').forEach(inp => {
+          inp.addEventListener('change', e => {
+            if (inp.dataset.arg === 'a') argA = Number(e.target.value) || 0;
+            else argB = Number(e.target.value) || 0;
+            buildTrace();
+            render();
+          });
+        });
+        container.querySelector('[data-st="prev"]').addEventListener('click', () => { if (step > 0) { step--; render(); } });
+        container.querySelector('[data-st="next"]').addEventListener('click', () => { if (step < trace.length - 1) { step++; render(); } });
+        container.querySelector('[data-st="reset"]').addEventListener('click', () => { step = 0; render(); });
+      } else {
+        const sel = container.querySelector('[data-judge-sel]');
+        const ta = container.querySelector('[data-judge-out]');
+        if (sel) sel.addEventListener('change', e => { judgeIdx = Number(e.target.value) || 0; userOutText = ''; judgeVerdict = null; render(); });
+        if (ta) ta.addEventListener('input', e => { userOutText = e.target.value; });
+        const copyBtn = container.querySelector('[data-judge-copy]');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            const prob = LAB_JUDGE_PROBLEMS[judgeIdx];
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(prob.sampleIn).then(() => { copyBtn.textContent = '✓ 已複製！'; setTimeout(() => { copyBtn.textContent = '📋 複製測資'; }, 1200); });
+            }
+          });
+        }
+        const runBtn = container.querySelector('[data-judge-run]');
+        if (runBtn) {
+          runBtn.addEventListener('click', () => {
+            const prob = LAB_JUDGE_PROBLEMS[judgeIdx];
+            judgeVerdict = E.compareOutputLoose(userOutText, prob.sampleOut);
+            render();
+          });
+        }
+        const clrBtn = container.querySelector('[data-judge-clear]');
+        if (clrBtn) clrBtn.addEventListener('click', () => { userOutText = ''; judgeVerdict = null; render(); });
+      }
     }
 
     buildTrace();
