@@ -820,6 +820,8 @@
         return;
       }
 
+      if (passedCurrent) return;
+
       attempts++;
       if (res.allOk) {
         passedCurrent = true;
@@ -841,15 +843,34 @@
         const explainHtml = currentPuzzle.explain ? `<br><span style="font-weight:600;color:#166534;">觀念解析：${escHtml(currentPuzzle.explain)}</span>` : '';
         setFeedback('success', `✓ 過關成功！獲得 ${renderStarsText(earnedStars)}（已解鎖第 ${state.unlocked} 關）${explainHtml}`, true);
 
-        // 過關後觸發章節考點抽考（若有題庫）
-        if (window.StageQuiz && typeof window.StageQuiz.maybeTrigger === 'function') {
+        // 過關後自動強制彈出章節考點抽考（須作答完畢才能關閉或進入下一關）
+        if (window.StageQuiz && typeof window.StageQuiz.openFor === 'function') {
+          const clearedLv = activeLevel;
           const actions = c.querySelector('[data-role="feedback-actions"]');
           const quizBtn = document.createElement('button');
           quizBtn.type = 'button';
           quizBtn.className = 'btn primary';
-          quizBtn.textContent = '📝 過關抽考（強化考點）';
-          quizBtn.addEventListener('click', () => window.StageQuiz.openFor(cfg.id, activeLevel));
+          quizBtn.textContent = '📝 再做一次過關抽考';
+          quizBtn.addEventListener('click', () => {
+            window.StageQuiz.openFor(cfg.id, {
+              level: clearedLv,
+              mandatory: false,
+              onNextLevel: () => startLevel(clearedLv + 1),
+              onBackMap: () => { subView = 'map'; renderMap(); syncVisibility(); }
+            });
+          });
           actions.appendChild(quizBtn);
+
+          setTimeout(() => {
+            if (!mockMode && subView === 'play' && activeLevel === clearedLv && passedCurrent) {
+              window.StageQuiz.openFor(cfg.id, {
+                level: clearedLv,
+                mandatory: true,
+                onNextLevel: () => startLevel(clearedLv + 1),
+                onBackMap: () => { subView = 'map'; renderMap(); syncVisibility(); }
+              });
+            }
+          }, 260);
         }
       } else {
         state.streak = 0;

@@ -228,7 +228,11 @@
   let overlay, badgeEl, progEl, secEl, qEl, optsEl, expEl, nextBtn, closeBtn;
   let sessionQs = [];
   let idx = 0;
+  let correctCount = 0;
   let answered = false;
+  let isMandatory = false;
+  let completed = false;
+  let sessionOpts = {};
 
   function pickQuestions(subjectId) {
     const pool = BANK[subjectId] || BANK.arr;
@@ -240,16 +244,79 @@
     return copy.slice(0, Math.min(2, copy.length));
   }
 
+  function renderSummary() {
+    completed = true;
+    const total = sessionQs.length;
+    const isPerfect = correctCount === total;
+    progEl.textContent = `抽考完成（${correctCount} / ${total}）`;
+    secEl.textContent = isPerfect ? '★ 考點全數命中！' : '觀念複習完成！';
+    qEl.textContent = `本次過關抽考答對 ${correctCount} / ${total} 題`;
+    expEl.className = `quiz-explain ${isPerfect ? 'ok' : 'bad'}`;
+    expEl.textContent = isPerfect
+      ? '太棒了！這關的核心觀念與陷阱都已完全掌握，繼續往下一關邁進！'
+      : '剛才答錯的觀念務必記起來，期末考很常出這些細節陷阱！';
+
+    optsEl.innerHTML = '';
+    const actionsWrap = document.createElement('div');
+    actionsWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px;';
+
+    if (typeof sessionOpts.onBackMap === 'function') {
+      const mapBtn = document.createElement('button');
+      mapBtn.type = 'button';
+      mapBtn.className = 'btn';
+      mapBtn.textContent = '☰ 返回選關地圖';
+      mapBtn.addEventListener('click', () => {
+        const fn = sessionOpts.onBackMap;
+        close(true);
+        fn();
+      });
+      actionsWrap.appendChild(mapBtn);
+    }
+
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'btn';
+    doneBtn.textContent = '留在本關查看解析';
+    doneBtn.addEventListener('click', () => close(true));
+    actionsWrap.appendChild(doneBtn);
+
+    if (typeof sessionOpts.onNextLevel === 'function') {
+      const lvNext = (Number(sessionOpts.level) || 1) + 1;
+      const nextLvBtn = document.createElement('button');
+      nextLvBtn.type = 'button';
+      nextLvBtn.className = 'btn primary';
+      nextLvBtn.textContent = `▶ 挑戰第 ${lvNext} 關`;
+      nextLvBtn.addEventListener('click', () => {
+        const fn = sessionOpts.onNextLevel;
+        close(true);
+        fn();
+      });
+      actionsWrap.appendChild(nextLvBtn);
+    }
+
+    optsEl.appendChild(actionsWrap);
+    nextBtn.classList.add('hidden');
+    if (closeBtn) {
+      closeBtn.classList.remove('hidden');
+      closeBtn.textContent = '關閉';
+    }
+  }
+
   function renderQuestion() {
     const item = sessionQs[idx];
-    if (!item) { close(); return; }
+    if (!item) { renderSummary(); return; }
     answered = false;
-    progEl.textContent = `第 ${idx + 1} / ${sessionQs.length} 題`;
+    progEl.textContent = `第 ${idx + 1} / ${sessionQs.length} 題` + (isMandatory ? '（過關必答）' : '');
     secEl.textContent = item.sec || '';
     qEl.textContent = item.q;
     expEl.className = 'quiz-explain hidden';
     expEl.textContent = '';
     nextBtn.classList.add('hidden');
+
+    if (closeBtn) {
+      closeBtn.classList.toggle('hidden', isMandatory && !completed);
+      closeBtn.textContent = '關閉';
+    }
 
     // 打亂選項順序同時追蹤正解
     const indexed = item.options.map((text, origIdx) => ({ text, isRight: origIdx === item.answer }));
@@ -268,6 +335,7 @@
       btn.addEventListener('click', () => {
         if (answered) return;
         answered = true;
+        if (opt.isRight) correctCount += 1;
         optsEl.querySelectorAll('.choice-opt').forEach((b, bi) => {
           b.disabled = true;
           if (indexed[bi].isRight) b.classList.add('is-correct');
@@ -275,16 +343,20 @@
         });
         expEl.className = `quiz-explain ${opt.isRight ? 'ok' : 'bad'}`;
         expEl.textContent = (opt.isRight ? '✓ 答對！' : '✕ 答錯了！') + ' ' + item.explain;
-        nextBtn.textContent = idx + 1 < sessionQs.length ? '下一題 →' : '完成抽考 ✓';
+        nextBtn.textContent = idx + 1 < sessionQs.length ? '下一題 →' : '查看抽考結果 →';
         nextBtn.classList.remove('hidden');
       });
       optsEl.appendChild(btn);
     });
   }
 
-  function openFor(subjectId) {
+  function openFor(subjectId, opts) {
     if (!overlay) return;
     const meta = SUBJECT_META[subjectId] || { tag: '考點抽考' };
+    sessionOpts = (opts && typeof opts === 'object') ? opts : { level: Number(opts) || 1 };
+    isMandatory = sessionOpts.mandatory !== false;
+    completed = false;
+    correctCount = 0;
     badgeEl.textContent = meta.tag;
     sessionQs = pickQuestions(subjectId);
     idx = 0;
@@ -292,7 +364,8 @@
     renderQuestion();
   }
 
-  function close() {
+  function close(force) {
+    if (!force && isMandatory && !completed) return;
     if (overlay) overlay.classList.add('hidden');
   }
 
@@ -307,17 +380,24 @@
     nextBtn = document.getElementById('btn-quiz-next');
     closeBtn = document.getElementById('btn-quiz-close');
 
-    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (closeBtn) closeBtn.addEventListener('click', () => close(false));
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
         idx++;
         if (idx < sessionQs.length) renderQuestion();
-        else close();
+        else renderSummary();
       });
     }
     if (overlay) {
-      overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay && (!isMandatory || completed)) close(false);
+      });
     }
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) {
+        if (!isMandatory || completed) close(false);
+      }
+    });
   }
 
   window.StageQuiz = { init, openFor, maybeTrigger: () => true };
