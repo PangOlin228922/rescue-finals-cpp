@@ -1169,6 +1169,211 @@
     .quiz-explain.ok { background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
     .quiz-explain.bad { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
 
+    /* ==================== 雲端帳號導覽列與彈窗 ==================== */
+    .auth-nav-area {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .auth-status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .auth-status-chip.guest { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .auth-status-chip.syncing { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .auth-status-chip.synced { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .auth-status-chip.error { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+
+    .auth-action-btn,
+    .auth-user-btn {
+      appearance: none;
+      border: 1px solid #1d4ed8;
+      background: #1d4ed8;
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .auth-action-btn:hover { background: #1e40af; }
+
+    .auth-user-btn {
+      background: #0f172a;
+      border-color: #0f172a;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .auth-user-btn:hover { background: #1e293b; }
+
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1300;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .auth-modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .auth-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .auth-modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
+    .auth-modal-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
+
+    .auth-close-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .auth-close-btn:hover { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .auth-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .auth-tab-btn.active { background: var(--accent); color: #ffffff; box-shadow: var(--shadow-sm); }
+
+    .auth-sub-note { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .auth-form { display: flex; flex-direction: column; gap: 12px; }
+    .auth-field { display: flex; flex-direction: column; gap: 5px; }
+    .auth-field label { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .auth-field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface);
+      font-family: inherit;
+      outline: none;
+    }
+    .auth-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
+
+    .auth-msg { padding: 9px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+    .auth-msg.info { background: var(--accent-soft); border: 1px solid var(--accent-border); color: #1e40af; }
+    .auth-msg.success { background: var(--success-soft); border: 1px solid var(--success-border); color: var(--success); }
+    .auth-msg.error { background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger); }
+
+    .auth-resend-wrap { display: flex; justify-content: flex-end; }
+    .auth-submit-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .auth-submit-btn:hover { background: #1e40af; }
+    .auth-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .acct-meta-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .acct-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .acct-meta-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .acct-meta-val { font-weight: 700; color: var(--text); word-break: break-all; }
+    .acct-name-row { display: flex; gap: 8px; align-items: center; }
+    .acct-name-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--surface);
+      font-family: inherit;
+    }
+    .acct-progress-list { display: flex; flex-direction: column; gap: 7px; }
+    .acct-stat-row {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .acct-stat-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .acct-stat-vals { display: flex; gap: 10px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .acct-stat-vals strong { color: var(--text); }
+    .acct-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid #eceff4; }
+    .acct-rls-note { margin: 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+
     /* ==================== 手機版響應式微調 ==================== */
     @media (max-width: 640px) {
       body { padding: 10px 10px 36px; }
@@ -1206,6 +1411,7 @@
         <button id="btn-subject-lab" class="subject-tab" role="tab">上機實戰＆遞迴</button>
         <button id="btn-subject-mock" class="subject-tab mock-tab" role="tab">模擬訓練</button>
       </div>
+      <div id="auth-nav-area" class="auth-nav-area"></div>
     </div>
 
     <!-- 第七模式：模擬訓練考場橫幅 -->
@@ -1307,7 +1513,98 @@
     </div>
   </div>
 
+  <!-- 帳號登入／註冊彈窗 -->
+  <div id="auth-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-modal-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="auth-modal-title">雲端帳號與進度同步</h3>
+          <p>登入後即可跨裝置自動保存程式設計闖關紀錄（與計概帳號互通）</p>
+        </div>
+        <button id="btn-auth-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="auth-tab-login" type="button" class="auth-tab-btn active" role="tab">登入帳號</button>
+        <button id="auth-tab-signup" type="button" class="auth-tab-btn" role="tab">註冊新帳號</button>
+      </div>
+
+      <p id="auth-sub-note" class="auth-sub-note">登入後將自動同步您於各裝置保存的解鎖關卡與星數紀錄（可直接沿用計概平台已註冊帳號）。</p>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <div id="auth-name-field" class="auth-field hidden">
+          <label for="auth-name-input">顯示暱稱（選填，最多 40 字）</label>
+          <input id="auth-name-input" type="text" maxlength="40" autocomplete="nickname" placeholder="例如：C語言戰士" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email-input">電子信箱</label>
+          <input id="auth-email-input" type="email" required autocomplete="email" placeholder="student@example.com" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-pass-input">密碼（至少 6 個字元）</label>
+          <input id="auth-pass-input" type="password" required minlength="6" autocomplete="current-password" placeholder="請輸入密碼" />
+        </div>
+
+        <div id="auth-form-msg" class="auth-msg hidden"></div>
+
+        <div id="auth-resend-wrap" class="auth-resend-wrap hidden">
+          <button id="btn-auth-resend" type="button" class="btn">重寄驗證信</button>
+        </div>
+
+        <button id="btn-auth-submit" type="submit" class="auth-submit-btn">登入並載入雲端紀錄</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 受保護的帳號與雲端存檔總覽面板（#account） -->
+  <div id="account-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="acct-modal-title">
+    <div class="auth-modal-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="acct-modal-title">我的帳號與雲端存檔</h3>
+          <p>受保護專區・僅限本人登入檢視與管理程式設計進度</p>
+        </div>
+        <button id="btn-acct-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
+      </div>
+
+      <div class="acct-meta-box">
+        <div class="acct-meta-row">
+          <span class="acct-meta-label">登入信箱</span>
+          <span id="acct-email" class="acct-meta-val">-</span>
+        </div>
+        <div class="acct-meta-row">
+          <span class="acct-meta-label">最後同步時間</span>
+          <span id="acct-sync-time" class="acct-meta-val">尚未同步</span>
+        </div>
+        <div class="auth-field" style="margin-top:2px;">
+          <label for="acct-display-name">顯示暱稱</label>
+          <div class="acct-name-row">
+            <input id="acct-display-name" type="text" maxlength="40" placeholder="設定您的暱稱" />
+            <button id="btn-acct-save-name" type="button" class="btn primary">儲存暱稱</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">程式設計七模式雲端存檔總覽</div>
+        <div id="acct-progress-summary" class="acct-progress-list"></div>
+      </div>
+
+      <div id="acct-panel-msg" class="auth-msg hidden"></div>
+
+      <div class="acct-actions">
+        <button id="btn-acct-sync-now" type="button" class="btn primary">立即同步至雲端</button>
+        <button id="btn-acct-signout" type="button" class="btn danger">登出帳號</button>
+      </div>
+
+      <p class="acct-rls-note">帳號採用 Supabase Auth 驗證保護，程式設計闖關紀錄獨立存放於個人受保護雲端空間（不影響計概紀錄）；登出時將清除本機快取以保障共用電腦隱私。</p>
+    </div>
+  </div>
+
   <!-- 模組腳本載入 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="engine.js"></script>
   <script src="quiz.js"></script>
   <script src="ch6_array.js"></script>
@@ -1317,6 +1614,7 @@
   <script src="ch9_struct.js"></script>
   <script src="final_lab.js"></script>
   <script src="mock.js"></script>
+  <script src="auth.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1363,6 +1661,7 @@
         if (window.StructModule) window.StructModule.init();
         if (window.FinalLabModule) window.FinalLabModule.init();
         if (window.MockTraining) window.MockTraining.init();
+        if (window.CloudAuth) window.CloudAuth.init();
       });
     })();
   </script>

@@ -173,6 +173,15 @@
 
   function saveStats() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (_) {}
+    if (window.CloudAuth && typeof window.CloudAuth.scheduleSync === 'function') {
+      window.CloudAuth.scheduleSync();
+    }
+  }
+
+  function reloadFromStorage() {
+    stats = { attempted: 0, passed: 0, firstTryPass: 0, streak: 0, bestStreak: 0, weights: {} };
+    loadStats();
+    renderDashboard();
   }
 
   function formatDuration(ms) {
@@ -370,6 +379,7 @@
     startRandomQuestion,
     exitMock,
     isActive: () => active,
-    render: renderDashboard
+    render: renderDashboard,
+    reloadFromStorage
   };
 })();

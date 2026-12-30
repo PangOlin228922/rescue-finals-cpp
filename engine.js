@@ -172,6 +172,25 @@
 
     function saveProgress() {
       try { localStorage.setItem(cfg.storageKey, JSON.stringify(state)); } catch (_) {}
+      if (window.CloudAuth && typeof window.CloudAuth.scheduleSync === 'function') {
+        window.CloudAuth.scheduleSync();
+      }
+    }
+
+    function reloadFromStorage() {
+      state = { unlocked: 1, stars: {}, streak: 0 };
+      loadProgress();
+      worldPage = Math.floor((state.unlocked - 1) / LEVELS_PER_WORLD);
+      renderMap();
+      const c = root();
+      if (c && subView === 'play' && !mockMode) {
+        const sEl = c.querySelector('[data-role="streak"]');
+        const uEl = c.querySelector('[data-role="unlocked"]');
+        const bEl = c.querySelector('[data-role="best-stars"]');
+        if (sEl) sEl.textContent = String(state.streak);
+        if (uEl) uEl.textContent = String(state.unlocked);
+        if (bEl) bEl.textContent = renderStarsText(state.stars[activeLevel] || 0);
+      }
     }
 
     function getTotalStars() {
@@ -909,7 +928,7 @@
       syncVisibility();
     }
 
-    return { init, startMockChallenge, endMockChallenge, startLevel };
+    return { init, startMockChallenge, endMockChallenge, startLevel, reloadFromStorage };
   }
 
   window.ProgEngine = {
