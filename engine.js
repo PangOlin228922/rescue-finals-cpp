@@ -3,14 +3,12 @@
 // 支援：
 //   - 憤怒鳥風格無限關卡選關地圖（每世界 15 關、嚴格依序解鎖、1~3 星）
 //   - 輔助漸消機制（Lv 1-2 完整引導 → Lv 3-4 有限提示 → Lv 5-6 模糊提示 → Lv 7-9 嚴格考驗 → Lv 10+ 無提示大師）
-//   - 六大互動答題元件：
-//       1. code-blank    : C/C++ 程式碼填空（低關卡含可點擊候選詞庫，高關卡／模擬訓練自動隱藏）
-//       2. table-fill    : 追蹤表／矩陣乘法填格（含視覺化圖解與動態數字）
-//       3. adj-matrix    : SVG 無向圖 ↔ 相鄰矩陣 0/1 點擊建構與分支度檢核
-//       4. choice        : 觀念／語法陷阱／程式碼輸出單選題
-//       5. match         : 指標表示法／結構存取語法配對分類
-//       6. output-input  : 執行結果／位址偏移／sizeof 精準輸出填答
-//   - 第七模式模擬訓練無縫掛載（盲改、無提示、無解答）
+//   - 四大教授實戰紙筆＆上機答題元件：
+//       1. code-blank    : C/C++ 程式片段部分挖空填空（低關卡含可點擊候選詞庫，高關卡／模擬訓練自動隱藏）
+//       2. output-input  : 程式片段執行結果追蹤、記憶體位址輸出、或找錯改錯填答（含逐行 // 筆記）
+//       3. multi-choice  : 5～8 選項多選複選題（勾選所有正確／錯誤敘述或合法寫法，全對才過關）
+//       4. choice        : 程式觀念／語法陷阱單選題（支援最多 8 個選項 A–H）
+//   - 第七模式模擬訓練無縫掛載（正課純紙筆 / 實習上機＋紙筆 / 全範圍盲改）
 // =========================================================================
 (function () {
   'use strict';
@@ -738,52 +736,56 @@
         html += '</tbody></table>';
         wrap.innerHTML = html;
         body.appendChild(wrap);
-      } else if (p.type === 'adj-matrix') {
-        caption.textContent = mockMode ? '點擊矩陣格切換 0 / 1 並填入各頂點分支度後送出' : '點擊矩陣格切換 0 / 1 還原無向圖相鄰矩陣，並填入每個頂點的分支度 (degree)';
-        const wrap = document.createElement('div');
-        wrap.className = 'table-scroll';
-        const n = p.nodes.length;
-        let html = '<table class="grid-table"><thead><tr><th>頂點</th>';
-        p.nodes.forEach(nd => { html += `<th>${escHtml(nd)}</th>`; });
-        if (p.askDegree) html += '<th>分支度 (deg)</th>';
-        html += '</tr></thead><tbody>';
-        for (let i = 0; i < n; i++) {
-          html += `<tr><td class="row-head">${escHtml(p.nodes[i])}</td>`;
-          for (let j = 0; j < n; j++) {
-            html += `<td><button type="button" class="adj-toggle-btn" data-r="${i}" data-c="${j}" data-val="0">0</button></td>`;
-          }
-          if (p.askDegree) {
-            html += `<td><input type="text" class="cell-input" data-deg-idx="${i}" autocomplete="off" placeholder="deg" /></td>`;
-          }
-          html += '</tr>';
+      } else if (p.type === 'multi-choice') {
+        caption.textContent = mockMode
+          ? '複選題：勾選所有符合題意的選項（全對給分，模擬訓練一次定勝負）'
+          : '複選題：勾選所有符合題意的選項後送出檢查（多選或漏選皆不算過關）';
+        if (p.code) {
+          body.appendChild(createAnnotatableCodeEl(p.code));
         }
-        html += '</tbody></table>';
-        wrap.innerHTML = html;
-        body.appendChild(wrap);
+        const banner = document.createElement('div');
+        banner.className = 'multi-banner';
+        const badgeText = mockMode
+          ? `☑️ 多選複選題（共 ${p.options.length} 個選項・全對給分・一次定勝負）`
+          : `☑️ 多選複選題（共 ${p.options.length} 個選項${p.multiBadge ? '・' + p.multiBadge : '・請勾選所有正確選項'}）`;
+        banner.textContent = badgeText;
+        body.appendChild(banner);
 
-        body.querySelectorAll('.adj-toggle-btn').forEach(btn => {
+        const list = document.createElement('div');
+        list.className = 'choice-list';
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        p.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-opt is-multi';
+          btn.dataset.optIdx = String(idx);
+          btn.innerHTML = `<span class="opt-check" aria-hidden="true">☐</span><span class="opt-letter">${letters[idx] || String(idx + 1)}</span><span>${escHtml(opt)}</span>`;
           btn.addEventListener('click', () => {
-            const next = btn.dataset.val === '1' ? '0' : '1';
-            btn.dataset.val = next;
-            btn.textContent = next;
-            btn.classList.toggle('is-one', next === '1');
-            btn.classList.remove('is-ok', 'is-bad');
+            if (passedCurrent && !mockMode) return;
+            if (mockMode && btn.disabled) return;
+            const nowSel = !btn.classList.contains('is-selected');
+            btn.classList.toggle('is-selected', nowSel);
+            btn.classList.remove('is-correct', 'is-wrong');
+            const chk = btn.querySelector('.opt-check');
+            if (chk) chk.textContent = nowSel ? '☑' : '☐';
           });
+          list.appendChild(btn);
         });
+        body.appendChild(list);
       } else if (p.type === 'choice') {
-        caption.textContent = mockMode ? '選擇唯一正確選項（模擬訓練單選題一次定勝負）' : '選擇最正確的選項後送出檢查（或直接點擊送出）';
+        caption.textContent = mockMode ? '選擇唯一正確選項（模擬訓練單選題一次定勝負）' : '選擇最正確的選項後送出檢查';
         if (p.code) {
           body.appendChild(createAnnotatableCodeEl(p.code));
         }
         const list = document.createElement('div');
         list.className = 'choice-list';
-        const letters = ['A', 'B', 'C', 'D'];
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
         p.options.forEach((opt, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'choice-opt';
           btn.dataset.optIdx = String(idx);
-          btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${escHtml(opt)}</span>`;
+          btn.innerHTML = `<span class="opt-letter">${letters[idx] || String(idx + 1)}</span><span>${escHtml(opt)}</span>`;
           btn.addEventListener('click', () => {
             if (passedCurrent && !mockMode) return;
             if (mockMode && btn.disabled) return;
@@ -813,7 +815,9 @@
         });
         body.appendChild(list);
       } else if (p.type === 'output-input') {
-        caption.textContent = mockMode ? '追蹤程式後輸入精確結果並送出檢查' : '追蹤程式執行結果，填入各欄位答案';
+        caption.textContent = p.subkind === 'debug'
+          ? (mockMode ? '找出程式錯誤並填入正確修正後送出檢查' : '🔍 找錯改錯題：對照行號揪出 Bug 並寫出正確修正（空白鍵不影響程式碼比對）')
+          : (mockMode ? '追蹤程式後輸入精確結果並送出檢查' : '追蹤程式執行結果，填入各欄位答案（可在右側寫 // 註解輔助追蹤）');
         if (p.code) {
           body.appendChild(createAnnotatableCodeEl(p.code));
         }
@@ -926,32 +930,32 @@
             inp.classList.toggle('is-bad', !ok);
           }
         });
-      } else if (p.type === 'adj-matrix') {
-        const btns = Array.from(body.querySelectorAll('.adj-toggle-btn'));
+      } else if (p.type === 'multi-choice') {
+        const btns = Array.from(body.querySelectorAll('.choice-opt'));
+        const chosenSet = new Set();
         btns.forEach(btn => {
-          const r = Number(btn.dataset.r), col = Number(btn.dataset.c);
-          const expected = p.matrix[r][col] ? '1' : '0';
-          const ok = btn.dataset.val === expected;
-          if (!ok) { allOk = false; wrongCount++; }
-          if (!mockMode) {
-            btn.classList.toggle('is-ok', ok);
-            btn.classList.toggle('is-bad', !ok);
-          }
+          if (btn.classList.contains('is-selected')) chosenSet.add(Number(btn.dataset.optIdx));
         });
-        if (p.askDegree) {
-          const degInputs = Array.from(body.querySelectorAll('[data-deg-idx]'));
-          degInputs.forEach((inp, i) => {
-            const expectedDeg = p.matrix[i].reduce((a, b) => a + b, 0);
-            const val = inp.value.trim();
-            if (!val) emptyCount++;
-            const ok = matchAnswer(val, [String(expectedDeg)], 'num');
-            if (!ok) { allOk = false; wrongCount++; }
-            if (!mockMode) {
-              inp.classList.toggle('is-ok', ok);
-              inp.classList.toggle('is-bad', !ok);
+        if (chosenSet.size === 0) {
+          return { allOk: false, noSelection: true, isMulti: true };
+        }
+        const answerSet = new Set(Array.isArray(p.answers) ? p.answers : []);
+        let extraWrong = 0;
+        let missedRight = 0;
+        chosenSet.forEach(i => { if (!answerSet.has(i)) extraWrong++; });
+        answerSet.forEach(i => { if (!chosenSet.has(i)) missedRight++; });
+        allOk = extraWrong === 0 && missedRight === 0;
+        if (!mockMode) {
+          btns.forEach((btn, idx) => {
+            btn.classList.remove('is-correct', 'is-wrong');
+            if (chosenSet.has(idx)) {
+              btn.classList.add(answerSet.has(idx) ? 'is-correct' : 'is-wrong');
             }
           });
+        } else {
+          btns.forEach(btn => { btn.disabled = true; });
         }
+        return { allOk, wrongCount: extraWrong + missedRight, emptyCount: 0, extraWrong, missedRight, isMulti: true };
       } else if (p.type === 'choice') {
         const selected = body.querySelector('.choice-opt.is-selected');
         if (!selected) {
@@ -1002,19 +1006,21 @@
       if (!currentPuzzle) return;
       const res = evaluateCurrent();
       if (res.noSelection) {
-        setFeedback('error', '請先點選一個選項再送出！', false);
+        setFeedback('error', res.isMulti ? '請至少勾選一個選項再送出！' : '請先點選一個選項再送出！', false);
         return;
       }
 
       if (mockMode) {
-        const isFinalChoice = currentPuzzle.type === 'choice' && !res.allOk;
+        const isFinalChoice = (currentPuzzle.type === 'choice' || currentPuzzle.type === 'multi-choice') && !res.allOk;
         if (typeof mockCallback === 'function') {
           mockCallback({ passed: res.allOk, final: isFinalChoice });
         }
         if (res.allOk) {
           setFeedback('success', '✓ 作答正確！', false);
         } else if (isFinalChoice) {
-          setFeedback('error', '✕ 答案未正確（模擬訓練單選題一次定勝負）。', false);
+          setFeedback('error', currentPuzzle.type === 'multi-choice'
+            ? '✕ 複選答案未完全正確（模擬訓練選擇題一次定勝負）。'
+            : '✕ 答案未正確（模擬訓練單選題一次定勝負）。', false);
         } else {
           setFeedback('error', '答案尚未正確（模擬訓練無提示，不揭露錯誤位置，請自行排查）。', false);
         }
@@ -1077,11 +1083,22 @@
         state.streak = 0;
         saveProgress();
         root().querySelector('[data-role="streak"]').textContent = '0';
-        const detail = res.emptyCount > 0
-          ? `尚有 ${res.emptyCount} 格未填，共有 ${res.wrongCount} 處需要修正（紅框標示）。`
-          : (currentPuzzle.type === 'choice'
-            ? '選項不正確，請再檢查程式碼與觀念陷阱！'
-            : `共有 ${res.wrongCount} 處不正確（已用紅框標示），請修正後再次送出！`);
+        let detail = '';
+        if (currentPuzzle.type === 'multi-choice') {
+          if (res.extraWrong > 0 && res.missedRight > 0) {
+            detail = `複選尚未完全正確：您多選了 ${res.extraWrong} 個錯誤選項（紅框），且漏選了 ${res.missedRight} 個正確選項，請重新核對！`;
+          } else if (res.extraWrong > 0) {
+            detail = `複選尚未完全正確：已勾選的選項中有 ${res.extraWrong} 個錯誤（紅框），請取消勾選後再送出！`;
+          } else {
+            detail = `目前已勾選的項目皆正確，但還漏選了 ${res.missedRight} 個正確選項，請再仔細檢查其餘選項！`;
+          }
+        } else if (res.emptyCount > 0) {
+          detail = `尚有 ${res.emptyCount} 格未填，共有 ${res.wrongCount} 處需要修正（紅框標示）。`;
+        } else if (currentPuzzle.type === 'choice') {
+          detail = '選項不正確，請再檢查程式碼與觀念陷阱！';
+        } else {
+          detail = `共有 ${res.wrongCount} 處不正確（已用紅框標示），請修正後再次送出！`;
+        }
         setFeedback('error', `✕ ${detail}`, false);
       }
     }

@@ -1,6 +1,7 @@
 // =========================================================================
 // 第七模式：模擬訓練（Mock Training）
-// 從模式 1~6 隨機抽 1 題最高規格考題：無提示、無多餘教學內容、可含中性混淆環境資訊
+// 支援三種分流：正課純紙筆模擬（Ch6–Ch9）/ 實習課模擬（上機＋精簡紙筆）/ 全範圍模擬
+// 題庫全面對齊教授真實考法：執行結果追蹤、找錯改錯、片段挖空填空、5~8 選項多選複選
 // 隱藏權重機制：每題預設權數 1，答對降低為當前 50%，抽題機率 = 該題權數 / 當前總權數
 // =========================================================================
 (function () {
@@ -8,93 +9,108 @@
 
   const STORAGE_KEY = 'cpp_mock_training_v1';
 
-  // 模式 1~6 最高規格獨立題目池（共 40 題，每題預設權數 = 1）
+  // 高規格獨立題目池（48 題，已移除無向圖相鄰矩陣與不合教授風格的手算填表）
   const QUESTION_POOL = [
-    // 模式 1：Ch6 數字陣列與矩陣
-    { qid: 'arr:matmul_code',  mode: 'arr', spec: { id: 'matmul_code' } },
-    { qid: 'arr:matmul_calc',  mode: 'arr', spec: { id: 'matmul_calc' } },
-    { qid: 'arr:bsearch_code', mode: 'arr', spec: { id: 'bsearch_code' } },
-    { qid: 'arr:bsearch_trace',mode: 'arr', spec: { id: 'bsearch_trace' } },
-    { qid: 'arr:adj_matrix',   mode: 'arr', spec: { id: 'adj_matrix' } },
-    { qid: 'arr:pass_addr',    mode: 'arr', spec: { id: 'pass_addr' } },
-    { qid: 'arr:diag_row',     mode: 'arr', spec: { id: 'diag_row' } },
+    // 模式 1：Ch6 數字陣列與二維矩陣（正課純紙筆）
+    { qid: 'arr:pass_addr',     mode: 'arr', track: 'paper', spec: { id: 'pass_addr' } },
+    { qid: 'arr:max_neg_debug', mode: 'arr', track: 'paper', spec: { id: 'max_neg_debug' } },
+    { qid: 'arr:bsearch_code',  mode: 'arr', track: 'paper', spec: { id: 'bsearch_code' } },
+    { qid: 'arr:bsearch_multi', mode: 'arr', track: 'paper', spec: { id: 'bsearch_multi' } },
+    { qid: 'arr:sales_2d_code', mode: 'arr', track: 'paper', spec: { id: 'sales_2d_code' } },
+    { qid: 'arr:twod_multi',    mode: 'arr', track: 'paper', spec: { id: 'twod_multi' } },
+    { qid: 'arr:diag_row',      mode: 'arr', track: 'paper', spec: { id: 'diag_row' } },
+    { qid: 'arr:matmul_code',   mode: 'arr', track: 'paper', spec: { id: 'matmul_code' } },
+    { qid: 'arr:sort_trace',    mode: 'arr', track: 'paper', spec: { id: 'sort_trace' } },
 
-    // 模式 2：Ch7 字元與字串
-    { qid: 'str:strcat_trace', mode: 'str', spec: { id: 'strcat_trace' } },
-    { qid: 'str:caesar',       mode: 'str', spec: { id: 'caesar' } },
-    { qid: 'str:palindrome',   mode: 'str', spec: { id: 'palindrome' } },
-    { qid: 'str:mod11',        mode: 'str', spec: { id: 'mod11' } },
-    { qid: 'str:bsearch_str',  mode: 'str', spec: { id: 'bsearch_str' } },
-    { qid: 'str:distinct_sort',mode: 'str', spec: { id: 'distinct_sort' } },
-    { qid: 'str:cpp_ss',       mode: 'str', spec: { id: 'cpp_ss' } },
-    { qid: 'str:rev_fgets',    mode: 'str', spec: { id: 'rev_fgets' } },
+    // 模式 2：Ch7 字元與字串（正課純紙筆）
+    { qid: 'str:str_multi',     mode: 'str', track: 'paper', spec: { id: 'str_multi' } },
+    { qid: 'str:strcat_trace',  mode: 'str', track: 'paper', spec: { id: 'strcat_trace' } },
+    { qid: 'str:mystery_trace', mode: 'str', track: 'paper', spec: { id: 'mystery_trace' } },
+    { qid: 'str:str_debug',     mode: 'str', track: 'paper', spec: { id: 'str_debug' } },
+    { qid: 'str:caesar',        mode: 'str', track: 'paper', spec: { id: 'caesar' } },
+    { qid: 'str:palindrome',    mode: 'str', track: 'paper', spec: { id: 'palindrome' } },
+    { qid: 'str:mod11',         mode: 'str', track: 'paper', spec: { id: 'mod11' } },
+    { qid: 'str:bsearch_str',   mode: 'str', track: 'paper', spec: { id: 'bsearch_str' } },
+    { qid: 'str:distinct_sort', mode: 'str', track: 'paper', spec: { id: 'distinct_sort' } },
+    { qid: 'str:cpp_multi',     mode: 'str', track: 'paper', spec: { id: 'cpp_multi' } },
+    { qid: 'str:cpp_ss',        mode: 'str', track: 'paper', spec: { id: 'cpp_ss' } },
 
-    // 模式 3：Ch8（上）指標追蹤與參數傳遞
-    { qid: 'ptr:ptr_table',    mode: 'ptr', spec: { id: 'ptr_table' } },
-    { qid: 'ptr:three_call',   mode: 'ptr', spec: { id: 'three_call' } },
-    { qid: 'ptr:ptr_arith_ex', mode: 'ptr', spec: { id: 'ptr_arith_expr' } },
-    { qid: 'ptr:ptr_arith_ad', mode: 'ptr', spec: { id: 'ptr_arith_addr' } },
-    { qid: 'ptr:arr_ptr_match',mode: 'ptr', spec: { id: 'arr_ptr_match' } },
-    { qid: 'ptr:post_inc',     mode: 'ptr', spec: { id: 'post_inc' } },
+    // 模式 3：Ch8（上）指標追蹤與參數傳遞（正課純紙筆）
+    { qid: 'ptr:mem_diagram',   mode: 'ptr', track: 'paper', spec: { id: 'mem_diagram' } },
+    { qid: 'ptr:dual_ptr',      mode: 'ptr', track: 'paper', spec: { id: 'dual_ptr' } },
+    { qid: 'ptr:ptr_concepts',  mode: 'ptr', track: 'paper', spec: { id: 'ptr_concepts_multi' } },
+    { qid: 'ptr:three_call',    mode: 'ptr', track: 'paper', spec: { id: 'three_call' } },
+    { qid: 'ptr:swap_debug',    mode: 'ptr', track: 'paper', spec: { id: 'swap_debug' } },
+    { qid: 'ptr:ptr_arith_ad',  mode: 'ptr', track: 'paper', spec: { id: 'ptr_arith_addr' } },
+    { qid: 'ptr:ptr_arith_ex',  mode: 'ptr', track: 'paper', spec: { id: 'ptr_arith_expr' } },
+    { qid: 'ptr:arr_ptr_multi', mode: 'ptr', track: 'paper', spec: { id: 'arr_ptr_multi' } },
+    { qid: 'ptr:post_inc',      mode: 'ptr', track: 'paper', spec: { id: 'post_inc' } },
+    { qid: 'ptr:const_multi',   mode: 'ptr', track: 'paper', spec: { id: 'const_multi' } },
 
-    // 模式 4：Ch8（下）動態記憶體與雙重指標
-    { qid: 'dyn:dyn_str',      mode: 'dyn', spec: { id: 'dyn_str' } },
-    { qid: 'dyn:ptr_sort',     mode: 'dyn', spec: { id: 'ptr_sort' } },
-    { qid: 'dyn:2d_match',     mode: 'dyn', spec: { id: '2d_match' } },
-    { qid: 'dyn:change_pp',    mode: 'dyn', spec: { id: 'change_pp' } },
-    { qid: 'dyn:dyn_2d_alloc', mode: 'dyn', spec: { id: 'dyn_2d_alloc' } },
-    { qid: 'dyn:dyn_2d_free',  mode: 'dyn', spec: { id: 'dyn_2d_free' } },
-    { qid: 'dyn:2d_deref',     mode: 'dyn', spec: { id: '2d_deref' } },
+    // 模式 4：Ch8（下）動態記憶體與雙重指標（正課純紙筆）
+    { qid: 'dyn:dyn_str',       mode: 'dyn', track: 'paper', spec: { id: 'dyn_str' } },
+    { qid: 'dyn:dyn_multi',     mode: 'dyn', track: 'paper', spec: { id: 'dyn_concepts_multi' } },
+    { qid: 'dyn:ptrarr_sizeof', mode: 'dyn', track: 'paper', spec: { id: 'ptrarr_sizeof' } },
+    { qid: 'dyn:ptrarr_multi',  mode: 'dyn', track: 'paper', spec: { id: 'ptrarr_multi' } },
+    { qid: 'dyn:ptr_sort',      mode: 'dyn', track: 'paper', spec: { id: 'ptr_sort' } },
+    { qid: 'dyn:pp_trace',      mode: 'dyn', track: 'paper', spec: { id: 'pp_trace' } },
+    { qid: 'dyn:2d_multi',      mode: 'dyn', track: 'paper', spec: { id: '2d_multi' } },
+    { qid: 'dyn:2d_deref',      mode: 'dyn', track: 'paper', spec: { id: '2d_deref' } },
+    { qid: 'dyn:change_pp',     mode: 'dyn', track: 'paper', spec: { id: 'change_pp' } },
+    { qid: 'dyn:dyn_2d_alloc',  mode: 'dyn', track: 'paper', spec: { id: 'dyn_2d_alloc' } },
+    { qid: 'dyn:dyn_2d_free',   mode: 'dyn', track: 'paper', spec: { id: 'dyn_2d_free' } },
 
-    // 模式 5：Ch9 結構與自我參考
-    { qid: 'stc:struct_ops',   mode: 'stc', spec: { id: 'struct_ops' } },
-    { qid: 'stc:struct_pass',  mode: 'stc', spec: { id: 'struct_pass' } },
-    { qid: 'stc:struct_malloc',mode: 'stc', spec: { id: 'struct_malloc' } },
-    { qid: 'stc:ll_walk',      mode: 'stc', spec: { id: 'll_walk' } },
-    { qid: 'stc:date_cmp',     mode: 'stc', spec: { id: 'date_cmp' } },
-    { qid: 'stc:ll_trace',     mode: 'stc', spec: { id: 'll_trace' } },
-    { qid: 'stc:product_arr',  mode: 'stc', spec: { id: 'product_arr' } },
+    // 模式 5：Ch9 結構與自我參考（正課純紙筆）
+    { qid: 'stc:struct_ops',    mode: 'stc', track: 'paper', spec: { id: 'struct_ops' } },
+    { qid: 'stc:struct_debug',  mode: 'stc', track: 'paper', spec: { id: 'struct_debug' } },
+    { qid: 'stc:struct_pass',   mode: 'stc', track: 'paper', spec: { id: 'struct_pass' } },
+    { qid: 'stc:pass_trace',    mode: 'stc', track: 'paper', spec: { id: 'struct_pass_trace' } },
+    { qid: 'stc:self_ref_dbg',  mode: 'stc', track: 'paper', spec: { id: 'self_ref_debug' } },
+    { qid: 'stc:struct_malloc', mode: 'stc', track: 'paper', spec: { id: 'struct_malloc' } },
+    { qid: 'stc:ll_walk',       mode: 'stc', track: 'paper', spec: { id: 'll_walk' } },
+    { qid: 'stc:ll_trace',      mode: 'stc', track: 'paper', spec: { id: 'll_trace' } },
+    { qid: 'stc:date_cmp',      mode: 'stc', track: 'paper', spec: { id: 'date_cmp' } },
+    { qid: 'stc:ll_multi',      mode: 'stc', track: 'paper', spec: { id: 'll_multi' } },
 
-    // 模式 6：期末上機實戰與遞迴
-    { qid: 'lab:lab_pow',      mode: 'lab', spec: { id: 'lab_pow' } },
-    { qid: 'lab:lab_gcd',      mode: 'lab', spec: { id: 'lab_gcd' } },
-    { qid: 'lab:lab_bsearch',  mode: 'lab', spec: { id: 'lab_bsearch' } },
-    { qid: 'lab:lab_digsum',   mode: 'lab', spec: { id: 'lab_digsum' } },
-    { qid: 'lab:lab_words',    mode: 'lab', spec: { id: 'lab_words' } },
-    { qid: 'lab:lab_items',    mode: 'lab', spec: { id: 'lab_items' } }
+    // 模式 6：程式設計實習（上機 8 題核心＋精簡紙筆）
+    { qid: 'lab:lab_bsearch',   mode: 'lab', track: 'lab', spec: { id: 'lab_bsearch' } },
+    { qid: 'lab:lab_digsum',    mode: 'lab', track: 'lab', spec: { id: 'lab_digsum' } },
+    { qid: 'lab:lab_words',     mode: 'lab', track: 'lab', spec: { id: 'lab_words' } },
+    { qid: 'lab:lab_items',     mode: 'lab', track: 'lab', spec: { id: 'lab_items' } },
+    { qid: 'lab:lab_date',      mode: 'lab', track: 'lab', spec: { id: 'lab_date' } },
+    { qid: 'lab:lab_pow',       mode: 'lab', track: 'lab', spec: { id: 'lab_pow' } },
+    { qid: 'lab:lab_gcd',       mode: 'lab', track: 'lab', spec: { id: 'lab_gcd' } },
+    { qid: 'lab:lab_pow_trace', mode: 'lab', track: 'lab', spec: { id: 'lab_pow_trace' } },
+    { qid: 'lab:lab_gcd_trace', mode: 'lab', track: 'lab', spec: { id: 'lab_gcd_trace' } },
+    { qid: 'lab:lab_debug',     mode: 'lab', track: 'lab', spec: { id: 'lab_debug' } },
+    { qid: 'lab:lab_multi',     mode: 'lab', track: 'lab', spec: { id: 'lab_multi' } }
   ];
 
-  // 中性混淆評測環境資訊（絕不洩露解題提示）
+  // 中性考場卷頭資訊（絕不洩露解題提示）
   const DECOY_NOTES = {
     arr: [
-      '評測環境：GCC 13.2 -O2 -Wall、執行時限 1.0 s、記憶體上限 256 MB、標準輸出緩衝區 4 KB。',
-      '編譯環境：Dev-C++ / MinGW64、目標平台 x86_64、輸入測資皆為合法整數、忽略行尾多餘空白。',
-      '考場紀錄：自動批改系統 v3.8、測試節點 Judge-04、CPU 時脈 3.4 GHz、系統編碼 UTF-8。'
+      '考場試卷：程式設計正課期末紙筆測驗（閉書、不得使用編譯器）｜試卷代號 CS-101A。',
+      '作答提醒：請將程式碼逐行紙上追蹤並留意邊界與型別，所有空白皆須精確填答。'
     ],
     str: [
-      '編譯環境：ISO C11 / C++17、終端字元集 UTF-8、單一測資檔大小上限 1 MB、逾時限制 2.0 s。',
-      '考場紀錄：評測容器 Linux x86_64、標準輸入緩衝 8 KB、忽略系統語系設定。',
-      '評測環境：GCC -Wall -Wextra、測試批次 #2026-F2、檔案描述符上限 1024。'
+      '考場試卷：程式設計正課期末紙筆測驗（字串與緩衝區單元）｜假設標準 ASCII / UTF-8 環境。',
+      '作答提醒：請注意跳脫字元、結束字元與標頭檔函式回傳值定義。'
     ],
     ptr: [
-      '系統環境：小端序 (Little-Endian) 架構、記憶體頁大小 4 KB、除錯符號已關閉 (-s)。',
-      '考場紀錄：測試主機 RAM 16 GB、執行緒限制 1、堆疊上限 8 MB、不啟用 ASLR 輸出干擾。',
-      '編譯環境：g++ -std=c++17 -O0、標準警告已開啟、評測腳本版本 v5.1。'
+      '考場試卷：程式設計正課期末紙筆測驗（指標與記憶體位址單元）｜設 sizeof(int)=4、64 位元位址。',
+      '作答提醒：請善用上方程式碼右側 // 欄位記錄各變數與指標的即時指向。'
     ],
     dyn: [
-      '系統環境：堆積配置器 glibc ptmalloc、記憶體監測門檻 128 MB、頁對齊 4096 Bytes。',
-      '考場紀錄：評測節點 Judge-09、容器時區 UTC+8、系統平均負載 0.18、記錄保留 30 天。',
-      '編譯環境：GCC 12.2、建置序號 #7741、禁止網路存取、標準錯誤流獨立導向。'
+      '考場試卷：程式設計正課期末紙筆測驗（動態配置與雙重指標）｜設 64 位元系統 sizeof(ptr)=8。',
+      '作答提醒：複選題多選或漏選皆不給分，送出前請逐項檢查合法性。'
     ],
     stc: [
-      '編譯環境：C/C++ 標準對齊模式、資料匯流排寬度 64-bit、評測時限 1.5 s。',
-      '考場紀錄：期末上機考場 B302、考卷流水號 #9184、系統字型 Consolas、自動存檔已啟用。',
-      '評測環境：g++ -O2、標準 I/O 同步開啟、忽略未引用標頭警告。'
+      '考場試卷：程式設計正課期末紙筆測驗（結構與自訂資料型別）｜試卷代號 CS-101E。',
+      '作答提醒：請仔細核對運算子優先權與結構傳遞方式。'
     ],
     lab: [
-      '考場紀錄：程式設計實習期末上機測驗、評測系統 OnlineJudge v4.0、單題時限 1.0 s。',
-      '編譯環境：MinGW-w64 GCC、記憶體上限 256 MB、測試案例共 10 組隱藏測資。',
-      '系統環境：x86_64 測試機、執行緒數 1、標準輸入輸出重新導向至評測管線。'
+      '考場紀錄：程式設計實習期末測驗（上機實作＋精簡紙筆）｜GCC / Visual Studio 標準環境。',
+      '作答提醒：實習上機請特別留意多重測資、緩衝區換行與輸出格式完全一致。'
     ]
   };
 
@@ -104,10 +120,11 @@
     firstTryPass: 0,
     streak: 0,
     bestStreak: 0,
-    weights: {} // 隱藏權重表：{ [qid]: number }，預設 1，答對乘 0.5
+    weights: {}
   };
 
   let active = false;
+  let activeScope = 'all'; // 'all' | 'paper' | 'lab'
   let currentMode = null;
   let currentQid = null;
   let roundNo = 0;
@@ -129,22 +146,29 @@
     stats.weights[qid] = getWeight(qid) * 0.5;
   }
 
+  function filterPoolByScope(scope, forceMode) {
+    if (forceMode) return QUESTION_POOL.filter(q => q.mode === forceMode);
+    if (scope === 'paper') return QUESTION_POOL.filter(q => q.track === 'paper');
+    if (scope === 'lab') return QUESTION_POOL.filter(q => q.track === 'lab');
+    return QUESTION_POOL;
+  }
+
   // 抽題公式：P(i) = w_i / Σ w_j
   function pickWeightedQuestion(forceMode) {
-    const pool = forceMode ? QUESTION_POOL.filter(q => q.mode === forceMode) : QUESTION_POOL;
-    const list = pool.length ? pool : QUESTION_POOL;
+    const list = filterPoolByScope(activeScope, forceMode);
+    const pool = list.length ? list : QUESTION_POOL;
     let totalWeight = 0;
-    for (let i = 0; i < list.length; i++) {
-      totalWeight += getWeight(list[i].qid);
+    for (let i = 0; i < pool.length; i++) {
+      totalWeight += getWeight(pool[i].qid);
     }
-    if (!(totalWeight > 0)) return list[Math.floor(Math.random() * list.length)];
+    if (!(totalWeight > 0)) return pool[Math.floor(Math.random() * pool.length)];
 
     let r = Math.random() * totalWeight;
-    for (let i = 0; i < list.length; i++) {
-      r -= getWeight(list[i].qid);
-      if (r < 0) return list[i];
+    for (let i = 0; i < pool.length; i++) {
+      r -= getWeight(pool[i].qid);
+      if (r < 0) return pool[i];
     }
-    return list[list.length - 1];
+    return pool[pool.length - 1];
   }
 
   function loadStats() {
@@ -268,7 +292,6 @@
       if (roundAttempts === 1) stats.firstTryPass += 1;
       stats.streak += 1;
       if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
-      // 隱藏權重機制：答對後該題權數降為當前 50%
       decayWeightOnPass(currentQid);
       saveStats();
       renderDashboard();
@@ -289,7 +312,14 @@
     }
   }
 
+  function getScopeLabel() {
+    if (activeScope === 'paper') return '正課純紙筆';
+    if (activeScope === 'lab') return '實習課';
+    return '全範圍';
+  }
+
   function startRandomQuestion(forceMode, extraOpts) {
+    if (extraOpts && extraOpts.scope) activeScope = extraOpts.scope;
     endActiveModuleMock();
 
     const picked = pickWeightedQuestion(forceMode || null);
@@ -307,7 +337,7 @@
     const appEl = document.querySelector('.app');
     if (appEl) appEl.classList.add('mock-exam-active');
     if (el.banner) el.banner.classList.remove('hidden');
-    if (el.bannerRound) el.bannerRound.textContent = `第 ${roundNo} 題`;
+    if (el.bannerRound) el.bannerRound.textContent = `${getScopeLabel()}・第 ${roundNo} 題`;
     if (el.decoyNote) el.decoyNote.textContent = getDecoyNote(modeId);
     setBannerResult('', '', false);
     startTimer();
@@ -350,6 +380,8 @@
     el.btnExitMock = document.getElementById('btn-mock-exit');
 
     el.btnStart = document.getElementById('btn-mock-start');
+    el.btnStartPaper = document.getElementById('btn-mock-start-paper');
+    el.btnStartLab = document.getElementById('btn-mock-start-lab');
     el.btnResetStats = document.getElementById('btn-mock-reset-stats');
     el.statAttempted = document.getElementById('mock-stat-attempted');
     el.statPassed = document.getElementById('mock-stat-passed');
@@ -360,7 +392,9 @@
     loadStats();
     renderDashboard();
 
-    if (el.btnStart) el.btnStart.addEventListener('click', () => startRandomQuestion());
+    if (el.btnStartPaper) el.btnStartPaper.addEventListener('click', () => startRandomQuestion(null, { scope: 'paper' }));
+    if (el.btnStartLab) el.btnStartLab.addEventListener('click', () => startRandomQuestion(null, { scope: 'lab' }));
+    if (el.btnStart) el.btnStart.addEventListener('click', () => startRandomQuestion(null, { scope: 'all' }));
     if (el.btnNextMock) el.btnNextMock.addEventListener('click', () => startRandomQuestion());
     if (el.btnRerollMock) el.btnRerollMock.addEventListener('click', () => startRandomQuestion());
     if (el.btnExitMock) el.btnExitMock.addEventListener('click', () => exitMock(true));

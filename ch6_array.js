@@ -1,5 +1,7 @@
 // =========================================================================
-// 模式 1：Ch6 數字陣列、矩陣乘法、二分搜尋與無向圖相鄰矩陣
+// 模式 1：Ch6 數字陣列與二維矩陣（正課純紙筆實戰）
+// 題型完全對齊教授出題格式：執行結果追蹤、找錯改錯、程式片段挖空填空、多選項複選、觀念題
+// （已移除低出題率的無向圖相鄰矩陣與非紙筆型態填表）
 // =========================================================================
 (function () {
   'use strict';
@@ -9,44 +11,19 @@
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
-  // 繪製無向圖 SVG（4 頂點或 5 頂點）
-  function buildGraphSvg(nodes, matrix) {
-    const n = nodes.length;
-    const coords = n === 4
-      ? [{ x: 110, y: 45 }, { x: 290, y: 45 }, { x: 290, y: 155 }, { x: 110, y: 155 }]
-      : [{ x: 200, y: 32 }, { x: 325, y: 82 }, { x: 280, y: 172 }, { x: 120, y: 172 }, { x: 75, y: 82 }];
-    let lines = '';
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        if (matrix[i][j]) {
-          lines += `<line x1="${coords[i].x}" y1="${coords[i].y}" x2="${coords[j].x}" y2="${coords[j].y}" stroke="#2563eb" stroke-width="3" />`;
-        }
-      }
-    }
-    let circles = '';
-    for (let i = 0; i < n; i++) {
-      circles += `
-        <g>
-          <circle cx="${coords[i].x}" cy="${coords[i].y}" r="20" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" />
-          <text x="${coords[i].x}" y="${coords[i].y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">${E.escHtml(nodes[i])}</text>
-        </g>`;
-    }
-    return `<div class="svg-box"><svg viewBox="0 0 400 205" width="380" height="195">${lines}${circles}</svg></div>`;
-  }
-
   // =========================================================================
-  // 自由互動沙盒：二分搜尋動畫 / 矩陣相乘 / 無向圖相鄰矩陣
+  // 自由互動沙盒：二分搜尋動畫 / 矩陣相乘 / 一維＆二維陣列記憶體與排序模擬
   // =========================================================================
   function buildSandbox(container) {
     container.innerHTML = `
       <div class="sub-tabs" style="padding-top:0;border-top:none;">
         <button type="button" class="sub-tab-btn active" data-sb="bsearch">🔍 二分搜尋步進動畫</button>
         <button type="button" class="sub-tab-btn" data-sb="matmul">🧮 矩陣相乘 A×B 視覺化</button>
-        <button type="button" class="sub-tab-btn" data-sb="graph">🕸️ 無向圖 ↔ 相鄰矩陣</button>
+        <button type="button" class="sub-tab-btn" data-sb="arrmem">📊 陣列初始化＆排序模擬</button>
       </div>
       <div data-sb-body="bsearch"></div>
       <div data-sb-body="matmul" class="hidden"></div>
-      <div data-sb-body="graph" class="hidden"></div>
+      <div data-sb-body="arrmem" class="hidden"></div>
     `;
 
     const tabs = container.querySelectorAll('[data-sb]');
@@ -208,445 +185,598 @@
     }
     renderMM();
 
-    // --- Tab 3: 無向圖 ↔ 相鄰矩陣互動器 ---
-    const grBox = container.querySelector('[data-sb-body="graph"]');
-    const grNodes = ['A', 'B', 'C', 'D'];
-    let grMat = [
-      [0, 1, 0, 1],
-      [1, 0, 1, 1],
-      [0, 1, 0, 0],
-      [1, 1, 0, 0]
-    ];
+    // --- Tab 3: 陣列初始化對照與排序模擬器 ---
+    const amBox = container.querySelector('[data-sb-body="arrmem"]');
+    let initMode = 'partial';
+    let sortArr = [38, 12, 55, 7, 29];
+    let sortDir = 'asc';
 
-    function renderGR() {
-      const degs = grMat.map(row => row.reduce((a, b) => a + b, 0));
-      const maxDeg = Math.max(...degs);
-      const bestNodes = grNodes.filter((_, i) => degs[i] === maxDeg).join(', ');
-      grBox.innerHTML = `
-        <div class="sandbox-panel">
-          <h3>無向圖相鄰矩陣（點擊非對角線格子自動對稱切換 0/1）</h3>
-          <div class="sandbox-grid" style="align-items:center;">
-            ${buildGraphSvg(grNodes, grMat)}
-            <div class="table-scroll">
-              <table class="grid-table">
-                <thead><tr><th>頂點</th>${grNodes.map(n => `<th>${n}</th>`).join('')}<th>分支度</th></tr></thead>
-                <tbody>
-                  ${grNodes.map((n, i) => `
-                    <tr>
-                      <td class="row-head">${n}</td>
-                      ${grNodes.map((_, j) => `<td><button type="button" class="adj-toggle-btn ${grMat[i][j] ? 'is-one' : ''}" data-gr="${i},${j}" ${i === j ? 'disabled' : ''}>${grMat[i][j]}</button></td>`).join('')}
-                      <td class="mono" style="font-weight:800;color:#1d4ed8;">${degs[i]}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-              <div style="margin-top:8px;font-size:12.5px;font-weight:700;color:#334155;">
-                認識最多人的頂點（最大列和）：<strong style="color:#15803d;">${bestNodes}</strong>（分支度 = ${maxDeg}）
-              </div>
+    function renderAM() {
+      const initCases = {
+        partial: { decl: 'int a[6] = {1};', vals: ['1', '0', '0', '0', '0', '0'], note: '常見陷阱：int a[6] = {1}; 只會把 a[0] 設成 1，其餘 a[1]~a[5] 一律自動補 0，絕不是全為 1！' },
+        zero: { decl: 'int a[6] = {0};', vals: ['0', '0', '0', '0', '0', '0'], note: '最常用清零寫法：指定第一個為 0，後方全部元素自動歸零。' },
+        uninit: { decl: 'int a[6]; // 區域變數未初始化', vals: ['?', '?', '?', '?', '?', '?'], note: '區域陣列未初始化時內容皆為垃圾值（Garbage Value），直接讀取會出錯！' },
+        twod: { decl: 'int m[2][3] = {1, 2, 3, 4};', vals: ['m[0][0]=1', 'm[0][1]=2', 'm[0][2]=3', 'm[1][0]=4', 'm[1][1]=0', 'm[1][2]=0'], note: '二維陣列採列優先（Row-Major）依序填入，未填滿的 m[1][1]、m[1][2] 自動補 0。' }
+      };
+      const ic = initCases[initMode];
+      const sorted = sortArr.slice().sort((x, y) => sortDir === 'asc' ? x - y : y - x);
+
+      amBox.innerHTML = `
+        <div class="sandbox-grid">
+          <div class="sandbox-panel">
+            <h3>陣列宣告與初始化記憶體對照</h3>
+            <div class="controls-group">
+              <button type="button" class="btn ${initMode === 'partial' ? 'primary' : ''}" data-im="partial">{1} 陷阱</button>
+              <button type="button" class="btn ${initMode === 'zero' ? 'primary' : ''}" data-im="zero">{0} 歸零</button>
+              <button type="button" class="btn ${initMode === 'uninit' ? 'primary' : ''}" data-im="uninit">未初始化</button>
+              <button type="button" class="btn ${initMode === 'twod' ? 'primary' : ''}" data-im="twod">二維部分初值</button>
+            </div>
+            <div class="code-shell" style="padding:9px 12px;"><pre>${E.escHtml(ic.decl)}</pre></div>
+            <div class="array-row">
+              ${ic.vals.map((v, i) => `<div class="arr-cell ${v === '?' ? 'is-dim' : ''}"><span class="arr-idx">[${i}]</span><span class="arr-val" style="font-size:${initMode === 'twod' ? '12.5px' : '18px'}">${E.escHtml(v)}</span></div>`).join('')}
+            </div>
+            <div style="font-size:12.5px;font-weight:700;color:#1e3a8a;">${E.escHtml(ic.note)}</div>
+          </div>
+
+          <div class="sandbox-panel">
+            <h3>排序方向 if(a[i] &gt; a[j]) vs if(a[i] &lt; a[j])</h3>
+            <div class="controls-group">
+              <button type="button" class="btn ${sortDir === 'asc' ? 'primary' : ''}" data-sd="asc">由小到大 (a[i] &gt; a[j])</button>
+              <button type="button" class="btn ${sortDir === 'desc' ? 'primary' : ''}" data-sd="desc">由大到小 (a[i] &lt; a[j])</button>
+              <button type="button" class="btn" data-sd-rand>🎲 隨機陣列</button>
+            </div>
+            <div style="font-size:12.5px;font-weight:700;color:#475569;">原始陣列：[${sortArr.join(', ')}]</div>
+            <div class="array-row">
+              ${sorted.map((v, i) => `<div class="arr-cell is-hit"><span class="arr-idx">a[${i}]</span><span class="arr-val">${v}</span></div>`).join('')}
+            </div>
+            <div style="font-size:12.5px;font-weight:700;color:#15803d;">
+              判定口訣：外層 i 在前、內層 j 在後（i &lt; j）；條件 <code>if (a[i] ${sortDir === 'asc' ? '>' : '<'} a[j])</code> 成立就交換 → 排成${sortDir === 'asc' ? '由小到大（遞增）' : '由大到小（遞減）'}！
             </div>
           </div>
         </div>
       `;
-      grBox.querySelectorAll('[data-gr]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [i, j] = btn.dataset.gr.split(',').map(Number);
-          if (i === j) return;
-          const v = grMat[i][j] ? 0 : 1;
-          grMat[i][j] = v;
-          grMat[j][i] = v;
-          renderGR();
-        });
+      amBox.querySelectorAll('[data-im]').forEach(btn => {
+        btn.addEventListener('click', () => { initMode = btn.dataset.im; renderAM(); });
+      });
+      amBox.querySelectorAll('[data-sd]').forEach(btn => {
+        btn.addEventListener('click', () => { sortDir = btn.dataset.sd; renderAM(); });
+      });
+      amBox.querySelector('[data-sd-rand]').addEventListener('click', () => {
+        sortArr = [0, 1, 2, 3, 4].map(() => randInt(1, 99));
+        renderAM();
       });
     }
-    renderGR();
+    renderAM();
   }
 
   // =========================================================================
-  // 關卡題庫產生器（涵蓋 Ch6 所有必考重點 + 動態數值化）
+  // 動態題目產生器（皆符合教授紙筆考法）
   // =========================================================================
-  function makeMatMulPuzzle(isHard) {
-    const A = [0, 1].map(() => [0, 1, 2].map(() => randInt(isHard ? -3 : 0, isHard ? 5 : 4)));
-    const B = [0, 1, 2].map(() => [0, 1].map(() => randInt(isHard ? -3 : 0, isHard ? 5 : 4)));
-    const C = [0, 1].map(i => [0, 1].map(j => A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]));
-    const vis = `
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px;">
-        <div>
-          <div style="text-align:center;font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:4px;">矩陣 A (2×3)</div>
-          <table class="grid-table"><tbody>
-            ${A.map(r => `<tr>${r.map(v => `<td class="mono">${v}</td>`).join('')}</tr>`).join('')}
-          </tbody></table>
-        </div>
-        <div style="font-size:18px;font-weight:900;">×</div>
-        <div>
-          <div style="text-align:center;font-size:12px;font-weight:800;color:#6d28d9;margin-bottom:4px;">矩陣 B (3×2)</div>
-          <table class="grid-table"><tbody>
-            ${B.map(r => `<tr>${r.map(v => `<td class="mono">${v}</td>`).join('')}</tr>`).join('')}
-          </tbody></table>
-        </div>
-      </div>
-    `;
-    return {
-      type: 'table-fill',
-      title: '矩陣相乘 C = A × B 計算',
-      prompt: '已知矩陣 A (2×3) 與 B (3×2) 如下，請計算乘積矩陣 C (2×2) 的四個元素值。',
-      mockTitle: '二維矩陣乘積運算',
-      mockPrompt: '依據下方矩陣 A 與矩陣 B，計算矩陣乘積 C = A × B 的各元素值。',
-      visualHtml: vis,
-      firstColHead: true,
-      headers: ['列 \\ 行', 'j = 0', 'j = 1'],
-      rows: [
-        ['i = 0', { blank: true, accept: [String(C[0][0])], mode: 'num' }, { blank: true, accept: [String(C[0][1])], mode: 'num' }],
-        ['i = 1', { blank: true, accept: [String(C[1][0])], mode: 'num' }, { blank: true, accept: [String(C[1][1])], mode: 'num' }]
-      ],
-      hint: 'C[i][j] = A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j]。',
-      solutionHtml: `C[0][0]=${C[0][0]}, C[0][1]=${C[0][1]}, C[1][0]=${C[1][0]}, C[1][1]=${C[1][1]}`,
-      explain: '矩陣相乘 A[p][q] × B[q][r] 結果為 C[p][r]，每一格為 A 第 i 列與 B 第 j 行的內積。'
-    };
-  }
 
-  function makeAdjMatrixPuzzle(nodeCount) {
-    const nodes = nodeCount === 5 ? ['0', '1', '2', '3', '4'] : ['A', 'B', 'C', 'D'];
-    const n = nodes.length;
-    const mat = Array.from({ length: n }, () => Array(n).fill(0));
-    let edgeCount = 0;
-    for (let i = 0; i < n; i++) {
-      for (let j = i + 1; j < n; j++) {
-        if (Math.random() < 0.55) {
-          mat[i][j] = mat[j][i] = 1;
-          edgeCount++;
-        }
-      }
-    }
-    if (edgeCount < 3) { mat[0][1] = mat[1][0] = 1; mat[1][2] = mat[2][1] = 1; mat[0][n - 1] = mat[n - 1][0] = 1; }
-    return {
-      type: 'adj-matrix',
-      title: `無向圖相鄰矩陣與分支度（${n} 頂點）`,
-      prompt: '觀察下方無向圖，將相鄰矩陣點擊還原（有邊為 1、無邊為 0），並填入各頂點的分支度 (degree)。',
-      mockTitle: `無向圖相鄰矩陣建構（${n} 頂點）`,
-      mockPrompt: '依據下圖建立對應的相鄰矩陣並計算每個頂點的分支度。',
-      visualHtml: buildGraphSvg(nodes, mat),
-      nodes,
-      matrix: mat,
-      askDegree: true,
-      hint: '無向圖相鄰矩陣必為對稱矩陣（A[i][j] == A[j][i]），對角線為 0；頂點分支度等於該列的 1 的總數。',
-      solutionHtml: nodes.map((nd, i) => `頂點 ${nd}: [${mat[i].join(', ')}] (deg=${mat[i].reduce((a, b) => a + b, 0)})`).join('<br>'),
-      explain: '無向圖相鄰矩陣對稱，且每列總和即為該頂點的分支度（degree）。'
-    };
-  }
-
-  function makeBinarySearchTracePuzzle() {
-    const arr = [4, 11, 18, 25, 33, 47, 52, 64, 79];
-    const targetIdx = [1, 3, 6, 7][randInt(0, 3)];
-    const key = arr[targetIdx];
-    const steps = [];
-    let l = 0, r = arr.length - 1;
-    while (l <= r) {
-      const m = Math.floor((l + r) / 2);
-      steps.push({ l, r, m, val: arr[m] });
-      if (arr[m] === key) break;
-      if (arr[m] < key) l = m + 1;
-      else r = m - 1;
-    }
-    const vis = `<div class="array-row">${arr.map((v, i) => `<div class="arr-cell"><span class="arr-idx">a[${i}]</span><span class="arr-val">${v}</span></div>`).join('')}</div>`;
-    return {
-      type: 'table-fill',
-      title: `二分搜尋法追蹤（尋找 key = ${key}）`,
-      prompt: `在上方已排序陣列 a[0..8] 中使用二分搜尋（mid = (left + right) / 2 無條件捨去）搜尋 key = ${key}，請依序填寫每次比較的 left、right 與 mid。`,
-      mockTitle: `二分搜尋演算法追蹤（key = ${key}）`,
-      mockPrompt: `陣列 a[0..8] 如上所示，以整數除法 mid = (left + right) / 2 追蹤搜尋 key = ${key} 的每回合狀態。`,
-      visualHtml: vis,
-      firstColHead: true,
-      headers: ['回合', 'left', 'right', 'mid', 'a[mid]'],
-      rows: steps.map((st, idx) => [
-        `第 ${idx + 1} 次`,
-        { blank: true, accept: [String(st.l)], mode: 'num' },
-        { blank: true, accept: [String(st.r)], mode: 'num' },
-        { blank: true, accept: [String(st.m)], mode: 'num' },
-        { blank: true, accept: [String(st.val)], mode: 'num' }
-      ]),
-      hint: '初始 left=0, right=8；若 a[mid] < key 則 left = mid+1，若 a[mid] > key 則 right = mid-1。',
-      solutionHtml: steps.map((st, i) => `第 ${i + 1} 次：left=${st.l}, right=${st.r}, mid=${st.m}, a[mid]=${st.val}`).join('<br>'),
-      explain: '二分搜尋每次將搜尋區間砍半，故 n 筆資料最多只需 ⌊log₂n⌋ + 1 次比較。'
-    };
-  }
-
-  function makePassByAddressTrace() {
-    const base = randInt(1, 4);
-    const a = [base, base + 1, base + 2, base + 3, base + 4];
-    const mult = randInt(2, 3);
+  // 講義 p.43 原題／動態變體：傳整個陣列 (by address) vs 傳單一元素 (by value)
+  function makePassArrayTracePuzzle(useSlideExact) {
+    const a = useSlideExact ? [1, 2, 3, 4, 5] : [randInt(1, 3), randInt(2, 4), randInt(3, 6), randInt(2, 5), randInt(4, 7)];
+    const mult = useSlideExact ? 2 : randInt(2, 3);
+    const idx = useSlideExact ? 3 : randInt(1, 3);
     const afterA = a.map(x => x * mult);
-    const code =
-`void modifyArray(int b[], int size) {
-    for (int j = 0; j < size; j++)
-        b[j] *= ${mult};
+    const bPrint = afterA[idx] * 2;
+    const finalEl = afterA[idx];
+
+    return {
+      type: 'output-input',
+      title: useSlideExact ? '寫出執行結果：傳遞整個陣列 vs 單一元素（Ch6 講義 p.43 原題）' : '寫出執行結果：陣列傳址與單元素傳值追蹤',
+      prompt: '請仔細追蹤下方 C 程式執行後的 3 行輸出結果（第 1 行數字間以空白隔開）。',
+      mockTitle: '執行結果追蹤：陣列參數與單一元素傳遞',
+      mockPrompt: '寫出程式執行後的 3 行輸出結果。',
+      code:
+`#include <stdio.h>
+void A(int b[], int size) {
+    for (int i = 0; i < size; i++)
+        b[i] *= ${mult};
 }
-void modifyElement(int e) {
-    e *= 5;
+void B(int e) {
+    printf("%d\\n", e *= 2);
 }
 int main() {
     int a[5] = {${a.join(', ')}};
-    modifyArray(a, 5);
-    modifyElement(a[3]);
-    printf("%d %d %d\\n", a[0], a[3], a[4]);
-}`;
-    return {
-      type: 'output-input',
-      title: '陣列傳位址 vs 單一元素傳值追蹤',
-      prompt: '追蹤下方 C 程式的函式呼叫，填寫最後 printf 輸出的三個整數（以空白隔開）。',
-      mockTitle: '陣列參數傳遞執行結果追蹤',
-      mockPrompt: '寫出下方程式最後 printf 輸出的三個數字（空白隔開）。',
-      code,
-      fields: [{ label: '程式輸出（例：2 8 10）', accept: [`${afterA[0]} ${afterA[3]} ${afterA[4]}`], mode: 'output' }],
-      hint: '傳入整個陣列名稱 a 是傳位址（會修改原陣列）；但傳入單一元素 a[3] 是傳值（不影響原陣列）！',
-      solutionHtml: `輸出為 <code>${afterA[0]} ${afterA[3]} ${afterA[4]}</code>（modifyElement 收到的是 a[3] 的複本，所以 a[3] 仍維持 ${afterA[3]}）。`,
-      explain: '陣列名稱代表起始位址，傳給函式會直接改到原陣列；單一陣列元素 a[3] 則屬於一般 int 傳值呼叫。'
+    A(a, 5);
+    for (int i = 0; i < 5; i++)
+        printf("%d ", a[i]);
+    printf("\\n");
+    B(a[${idx}]);
+    printf("%d\\n", a[${idx}]);
+    return 0;
+}`,
+      fields: [
+        { label: '第 1 行輸出（5 個整數，空白隔開）', accept: [afterA.join(' ')], mode: 'output', placeholder: '例如 2 4 6 8 10' },
+        { label: '第 2 行輸出（函式 B 印出的數值）', accept: [String(bPrint)], mode: 'num', placeholder: '整數' },
+        { label: `第 3 行輸出（main 印出的 a[${idx}]）`, accept: [String(finalEl)], mode: 'num', placeholder: '整數' }
+      ],
+      hint: `傳入整個陣列 A(a, 5) 是傳址，會直接把 a[] 每個元素乘以 ${mult}；傳入單一元素 B(a[${idx}]) 是傳值，函式內 e *= 2 不會改到 main 的 a[${idx}]！`,
+      solutionHtml: `第 1 行：<code>${afterA.join(' ')}</code><br>第 2 行：<code>${bPrint}</code><br>第 3 行：<code>${finalEl}</code>`,
+      explain: 'C 語言中陣列整包傳給函式是傳起始位址（會改原陣列），但傳入陣列中的單一元素 a[k] 屬於傳值（不影響原陣列）。'
     };
   }
 
+  // 動態二維陣列巢狀迴圈輸出追蹤（計算最大列和與對角線和）
+  function make2DLoopTracePuzzle() {
+    const m = [
+      [randInt(1, 5), randInt(1, 5), randInt(1, 5)],
+      [randInt(2, 6), randInt(1, 5), randInt(1, 5)],
+      [randInt(1, 5), randInt(2, 6), randInt(1, 5)]
+    ];
+    const rowSums = m.map(r => r[0] + r[1] + r[2]);
+    const maxRow = Math.max(...rowSums);
+    const diag = m[0][0] + m[1][1] + m[2][2];
+    const antiDiag = m[0][2] + m[1][1] + m[2][0];
+
+    return {
+      type: 'output-input',
+      title: '寫出執行結果：二維陣列列和與對角線追蹤',
+      prompt: '追蹤下方二維陣列程式，寫出印出的三個整數結果。',
+      mockTitle: '執行結果追蹤：二維陣列巢狀迴圈',
+      mockPrompt: '寫出程式印出的三項結果。',
+      code:
+`int a[3][3] = {
+    {${m[0].join(', ')}},
+    {${m[1].join(', ')}},
+    {${m[2].join(', ')}}
+};
+int maxRow = a[0][0] + a[0][1] + a[0][2], d1 = 0, d2 = 0;
+for (int i = 0; i < 3; i++) {
+    int s = 0;
+    for (int j = 0; j < 3; j++) s += a[i][j];
+    if (s > maxRow) maxRow = s;
+    d1 += a[i][i];
+    d2 += a[i][2 - i];
+}
+printf("%d %d %d\\n", maxRow, d1, d2);`,
+      fields: [
+        { label: 'maxRow（最大列和）', accept: [String(maxRow)], mode: 'num', placeholder: '整數' },
+        { label: 'd1（左上到右下主對角線和）', accept: [String(diag)], mode: 'num', placeholder: '整數' },
+        { label: 'd2（右上到左下副對角線和）', accept: [String(antiDiag)], mode: 'num', placeholder: '整數' }
+      ],
+      hint: `三列總和分別為 ${rowSums.join('、')}；主對角線為 a[0][0]+a[1][1]+a[2][2]，副對角線為 a[0][2]+a[1][1]+a[2][0]。`,
+      solutionHtml: `<code>maxRow = ${maxRow}</code>，<code>d1 = ${diag}</code>，<code>d2 = ${antiDiag}</code>。`,
+      explain: '主對角線索引特徵為 i == j（a[i][i]）；n×n 副對角線索引特徵為 i + j == n - 1（a[i][n-1-i]）。'
+    };
+  }
+
+  // 動態排序＋陣列操作輸出追蹤
+  function makeSortTracePuzzle() {
+    const base = [randInt(5, 9), randInt(1, 4), randInt(10, 15), randInt(6, 9), randInt(2, 5)];
+    const desc = Math.random() < 0.5;
+    const arr = base.slice();
+    for (let i = 0; i < 5; i++) {
+      for (let j = i + 1; j < 5; j++) {
+        if (desc ? arr[i] < arr[j] : arr[i] > arr[j]) {
+          const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+      }
+    }
+    const op = desc ? '<' : '>';
+    return {
+      type: 'output-input',
+      title: '寫出執行結果：雙重迴圈排序追蹤',
+      prompt: '觀察 if 條件中的比較方向，寫出迴圈結束後陣列 a[0] ~ a[4] 的輸出結果。',
+      mockTitle: '執行結果追蹤：陣列雙迴圈排序',
+      mockPrompt: '寫出程式執行後的輸出結果（5 個整數，以空白隔開）。',
+      code:
+`int a[5] = {${base.join(', ')}};
+for (int i = 0; i < 5; i++) {
+    for (int j = i + 1; j < 5; j++) {
+        if (a[i] ${op} a[j]) {
+            int t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+    }
+}
+for (int i = 0; i < 5; i++) printf("%d ", a[i]);`,
+      fields: [
+        { label: '完整輸出結果（5 個整數，以空白隔開）', accept: [arr.join(' ')], mode: 'output', placeholder: '例如 12 9 7 4 2' }
+      ],
+      hint: `j 永遠大於 i：當 a[i] ${op} a[j] 就交換，表示會把較${desc ? '大' : '小'}的值往前放（${desc ? '由大到小' : '由小到大'}）。`,
+      solutionHtml: `排序結果（${desc ? '由大到小' : '由小到大'}）：<code>${arr.join(' ')}</code>`,
+      explain: `雙重迴圈 i < j 時，a[i] > a[j] 交換排為遞增；a[i] < a[j] 交換排為遞減。`
+    };
+  }
+
+  // =========================================================================
+  // 靜態精選關卡（Ch6 紙筆必考 15 關）
+  // =========================================================================
   const STATIC_LEVELS = {
     1: () => ({
-      type: 'choice',
-      title: '陣列初始值補 0 陷阱',
-      prompt: '宣告 int a[6] = {1}; 之後，陣列元素 a[0] 到 a[5] 的內容分別為何？',
+      type: 'multi-choice',
+      multiBadge: '請勾選所有「正確」的敘述',
+      title: '一維陣列宣告、初始化與邊界觀念（6 選複選題）',
+      prompt: '關於 C 語言一維陣列的宣告與記憶體存取，下列哪些敘述是「正確」的？（複選，全對才過關）',
       options: [
-        '1, 0, 0, 0, 0, 0（僅 a[0] 為 1，其餘自動補 0）',
-        '1, 1, 1, 1, 1, 1（全部元素皆為 1）',
-        '1 後面全部為無法預測的垃圾值',
-        '編譯錯誤：初始值個數不足 6 個'
+        '宣告 int a[5] = {2}; 時，a[0] 為 2，其餘 a[1]~a[4] 會自動初始化為 0',
+        '宣告 int a[6] = {1}; 會把陣列 6 格全部設成 1',
+        '宣告 int a[10]; 合法索引為 a[0]~a[9]，若寫 a[10] = 5 編譯器通常不會報錯，但執行時期會越界存取',
+        '宣告 int a[5]; 設 sizeof(int)=4，則 sizeof(a) 的結果為 20 bytes',
+        '已知 int a[5] = {1,2,3,4,5}, b[5]; 可以直接寫 b = a; 將整個陣列複製過去',
+        '陣列元素在記憶體中佔用連續的位址空間，且陣列名稱 a 代表陣列起始位址'
       ],
-      answer: 0,
-      hint: '只有給定部分初始值時，C 語言會把後面未指定的元素全部補 0，而不是複製第一個值！',
-      solutionHtml: '答案：(A) <code>1, 0, 0, 0, 0, 0</code>。若要全部為 0 可寫 <code>int a[6] = {0};</code>，但寫 <code>{1}</code> 只會讓 a[0]=1。',
-      explain: '這是最常見的期末考陷阱：int a[6]={1} 只有 a[0]=1，其餘皆補 0。'
+      answers: [0, 2, 3, 5],
+      hint: '注意兩大經典陷阱：(B) 部分初始化剩餘補 0 而非補 1；(E) 陣列名稱是常數指標，不能用 b = a 整包指派！',
+      solutionHtml: '正確答案：<strong>A、C、D、F</strong>。<br>B 錯（剩餘元素補 0）；E 錯（陣列不能直接 = 複製，需用迴圈或 memcpy）。',
+      explain: 'Ch6 紙筆常考複選：部分初始化補 0、C 不做邊界檢查、sizeof(陣列)=元素數×型別大小、陣列不可直接指派。'
     }),
+
     2: () => ({
-      type: 'code-blank',
-      title: '找尋陣列最大值（避免全負數陷阱）',
-      prompt: '完成下方找出整數陣列最大值的程式碼，確保當陣列全為負數（如 {-9, -3, -15, -2}）時也能正確運作。',
+      type: 'output-input',
+      subkind: 'debug',
+      title: '找錯改錯：求陣列最大值初始化陷阱（Ch6 講義 p.10 原題）',
+      prompt: '下方程式原本想找出陣列 a 中的最大值，但執行結果卻是錯的！請寫出目前會印出的錯誤結果、邏輯錯誤所在行號，並修正該行。',
+      mockTitle: '找錯與改錯：求最大值邏輯錯誤',
+      mockPrompt: '寫出程式目前實際印出的數值、錯誤行號，以及修正後該行的正確寫法。',
       code:
-`int a[4] = {-9, -3, -15, -2};
-int maxVal = __BLANK_0__;
-for (int i = __BLANK_1__; i < 4; i++) {
-    if (__BLANK_2__) {
-        maxVal = a[i];
+`int a[5] = {-12, -5, -8, -20, -3};
+int i, Maximum = 0;
+for (i = 0; i < 5; i++) {
+    if (a[i] > Maximum)
+        Maximum = a[i];
+}
+printf("%d\\n", Maximum);`,
+      fields: [
+        { label: '(1) 目前程式實際會印出什麼數值？', accept: ['0'], mode: 'num', placeholder: '整數' },
+        { label: '(2) 造成此邏輯錯誤的行號是第幾行？', accept: ['2'], mode: 'num', placeholder: '行號數字' },
+        { label: '(3) 請將第 2 行修正（讓任何正負數陣列都能求出真正最大值）', accept: ['int i, Maximum = a[0];', 'int i, Maximum = a[0]', 'Maximum = a[0];', 'Maximum = a[0]'], mode: 'code', placeholder: '例如 int i, Maximum = ...;' }
+      ],
+      hint: '所有陣列元素都是負數，沒有任何一格大於 0，所以 Maximum 永遠停在 0！初值應該設為陣列的第一個元素 a[0]。',
+      solutionHtml: '(1) <code>0</code>；(2) 第 <code>2</code> 行；(3) 改為 <code>int i, Maximum = a[0];</code>（修正後正確最大值為 -3）。',
+      explain: '求陣列最大值或最小值時，絕不可隨便把初值設成 0，應設為 a[0] 才能正確處理全負數或全大於 0 的陣列！'
+    }),
+
+    3: () => makePassArrayTracePuzzle(true),
+
+    4: () => ({
+      type: 'code-blank',
+      title: '程式填空：陣列平均與反轉函式（Ch6 講義 p.41–42 原題）',
+      prompt: '補完 average（注意浮點數除法！）與 reverse（將陣列原地頭尾互換反轉）的關鍵敘述。',
+      code:
+`double average(int a[], int n) {
+    int sum = 0;
+    for (int i = 0; i < n; i++) sum += a[i];
+    return __BLANK_0__ / n;
+}
+void reverse(int a[], int n) {
+    for (int i = 0; i < __BLANK_1__; i++) {
+        int temp = a[i];
+        a[i] = __BLANK_2__;
+        __BLANK_3__ = temp;
     }
 }`,
-      tokens: ['a[0]', '0', '1', 'a[i] > maxVal', 'a[i] < maxVal', 'a[3]'],
+      tokens: ['(double)sum', 'n / 2', 'a[n - 1 - i]', 'a[n - i]', '(int)sum', 'n - 1'],
       blanks: [
-        { accept: ['a[0]'], width: 10 },
-        { accept: ['1', '0'], width: 8 },
-        { accept: ['a[i]>maxVal', 'maxVal<a[i]'], width: 16 }
+        { accept: ['(double)sum', '(float)sum', 'sum*1.0', '1.0*sum'], width: 14 },
+        { accept: ['n/2'], width: 10 },
+        { accept: ['a[n-1-i]'], width: 14 },
+        { accept: ['a[n-1-i]'], width: 14 }
       ],
-      hint: '若 maxVal 設成 0，全負數陣列會錯回傳 0；應該以陣列第一個元素當初始基準！',
-      solutionHtml: '(1) <code>a[0]</code>，(2) <code>1</code>（或 0），(3) <code>a[i] > maxVal</code>。',
-      explain: '找最大值／最小值務必先將基準設為 a[0]，不可假設初始值為 0。'
+      hint: 'sum 與 n 都是 int，必須先轉型 (double)sum 才不會整數除法截斷；反轉只跑前半段 i < n/2，與對稱位置 a[n - 1 - i] 交換！',
+      solutionHtml: '(1) <code>(double)sum</code>，(2) <code>n / 2</code>，(3) <code>a[n - 1 - i]</code>，(4) <code>a[n - 1 - i]</code>。',
+      explain: '反轉陣列若寫 i < n 會換兩次變回原樣！只須做到 i < n / 2，將 a[i] 與 a[n - 1 - i] 互換。'
     }),
-    3: () => ({
-      type: 'code-blank',
-      title: '費氏數列陣列與氣泡／選擇排序',
-      prompt: '完成費氏數列遞推公式，並填入將陣列由小到大排序的交換判斷條件。',
-      code:
-`int fab[10];
-fab[0] = 0; fab[1] = 1;
-for (int i = 2; i < 10; i++)
-    fab[i] = __BLANK_0__;
 
-// 將陣列 a[0..n-1] 由小到大排序
-for (int i = 0; i < n - 1; i++)
-    for (int j = i + 1; j < n; j++)
-        if (__BLANK_1__) {
-            int tmp = a[i];
-            a[i] = a[j];
-            a[j] = __BLANK_2__;
-        }`,
-      tokens: ['fab[i-1] + fab[i-2]', 'a[i] > a[j]', 'a[i] < a[j]', 'tmp', 'a[i]'],
-      blanks: [
-        { accept: ['fab[i-1]+fab[i-2]', 'fab[i-2]+fab[i-1]'], width: 22 },
-        { accept: ['a[i]>a[j]', 'a[j]<a[i]'], width: 14 },
-        { accept: ['tmp'], width: 10 }
-      ],
-      hint: '由小到大排序時，若前面 a[i] 比後面 a[j] 大就要交換。',
-      solutionHtml: '(1) <code>fab[i-1] + fab[i-2]</code>，(2) <code>a[i] > a[j]</code>，(3) <code>tmp</code>。',
-      explain: '由小到大排序條件為 a[i] > a[j]；若改成由大到小則是 a[i] < a[j]。'
-    }),
-    4: () => makePassByAddressTrace(),
     5: () => ({
       type: 'code-blank',
-      title: '二分搜尋法核心程式碼填空',
-      prompt: '完成標準二分搜尋法函式（陣列已由小到大排序），找到回傳索引，找不到回傳 -1。',
-      mockTitle: '二分搜尋法實作填空',
-      mockPrompt: '補完已排序陣列之二分搜尋函式，命中回傳索引，否則回傳 -1。',
+      title: '程式填空：陣列奇偶統計與函式呼叫（補救教學 p.3 原題）',
+      prompt: '補完函式 fun（統計陣列奇數與偶數個數）與主程式呼叫該函式的寫法。',
       code:
-`int binarySearch(int a[], int n, int key) {
-    int left = 0, right = __BLANK_0__;
-    while (__BLANK_1__) {
-        int mid = __BLANK_2__;
+`void fun(int a[], int n) {
+    int i, odd = 0, even = 0;
+    for (i = 0; i < n; i++) {
+        if (__BLANK_0__) even++;
+        else odd++;
+    }
+    printf("%d個奇數，%d個偶數\\n", odd, even);
+}
+int main() {
+    int a[20], i = 0;
+    while (scanf("%d", &a[i]) != EOF)
+        i++;
+    __BLANK_1__;
+    return 0;
+}`,
+      tokens: ['a[i] % 2 == 0', 'fun(a, i)', 'fun(a[], i)', 'fun(&a, i)', 'a[i] / 2 == 0'],
+      blanks: [
+        { accept: ['a[i]%2==0', '!(a[i]%2)'], width: 15 },
+        { accept: ['fun(a,i)'], width: 14 }
+      ],
+      hint: '偶數判斷為 a[i] % 2 == 0；呼叫傳陣列的函式時直接寫陣列名稱 a（不加 [] 也不加 &），個數為 i。',
+      solutionHtml: '(1) <code>a[i] % 2 == 0</code>，(2) <code>fun(a, i)</code>。',
+      explain: '呼叫端傳遞陣列只需寫陣列名稱 fun(a, i)，不可寫成 fun(a[], i)！'
+    }),
+
+    6: () => ({
+      type: 'code-blank',
+      title: '程式填空：循序搜尋與呼叫（Ch6 講義 p.49–50 原題）',
+      prompt: '補完循序搜尋函式 search（找到回傳索引、找不到回傳 -1）與主程式呼叫敘述。',
+      code:
+`int search(int a[], int n, int key) {
+    for (int i = 0; i < n; i++) {
+        if (__BLANK_0__)
+            return __BLANK_1__;
+    }
+    return __BLANK_2__;
+}
+int main() {
+    int a[10], key;
+    // 假設已讀入 10 筆資料與 key
+    int ans = __BLANK_3__;
+    return 0;
+}`,
+      tokens: ['a[i] == key', 'i', '-1', 'search(a, 10, key)', 'a[i]', 'search(a[10], 10, key)'],
+      blanks: [
+        { accept: ['a[i]==key', 'key==a[i]'], width: 14 },
+        { accept: ['i'], width: 8 },
+        { accept: ['-1'], width: 8 },
+        { accept: ['search(a,10,key)'], width: 20 }
+      ],
+      hint: '比對 a[i] == key，命中立刻回傳位置 i，整個迴圈跑完都沒找到才在迴圈外 return -1。',
+      solutionHtml: '(1) <code>a[i] == key</code>，(2) <code>i</code>，(3) <code>-1</code>，(4) <code>search(a, 10, key)</code>。',
+      explain: '千萬不可在迴圈內寫 else return -1，否則只比完第 0 格就會提早結束！'
+    }),
+
+    7: () => ({
+      type: 'code-blank',
+      title: '程式填空：二分搜尋法核心邏輯（Ch6 講義 p.54 原題）',
+      prompt: '已知陣列 a 已由小到大排序，補完二分搜尋法函式 bs 的四個關鍵空白。',
+      mockTitle: '程式填空：二分搜尋法 (Binary Search)',
+      mockPrompt: '陣列 a 已由小到大排序，請填入二分搜尋法函式缺少的條件與邊界更新敘述。',
+      code:
+`int bs(double a[], int n, double key) {
+    int left = 0, right = n - 1, mid;
+    while (__BLANK_0__) {
+        mid = __BLANK_1__;
         if (a[mid] == key) return mid;
-        else if (a[mid] < key) left = __BLANK_3__;
-        else right = __BLANK_4__;
+        else if (a[mid] < key) __BLANK_2__;
+        else __BLANK_3__;
     }
     return -1;
 }`,
-      tokens: ['n - 1', 'n', 'left <= right', 'left < right', '(left + right) / 2', 'mid + 1', 'mid - 1'],
+      tokens: ['left <= right', '(left + right) / 2', 'left = mid + 1', 'right = mid - 1', 'left < right', 'left = mid'],
       blanks: [
-        { accept: ['n-1'], width: 10 },
-        { accept: ['left<=right', 'right>=left'], width: 16 },
-        { accept: ['(left+right)/2', 'left+(right-left)/2'], width: 20 },
-        { accept: ['mid+1'], width: 10 },
-        { accept: ['mid-1'], width: 10 }
+        { accept: ['left<=right', 'right>=left'], width: 15 },
+        { accept: ['(left+right)/2', 'left+(right-left)/2'], width: 18 },
+        { accept: ['left=mid+1'], width: 15 },
+        { accept: ['right=mid-1'], width: 15 }
       ],
-      hint: '注意迴圈條件必須有等號 left <= right，否則單一元素區間會漏掉！',
-      solutionHtml: '(1) <code>n - 1</code>，(2) <code>left <= right</code>，(3) <code>(left + right) / 2</code>，(4) <code>mid + 1</code>，(5) <code>mid - 1</code>。',
-      explain: '二分搜尋四個關鍵：right=n-1、while(left<=right)、mid=(left+right)/2、區間縮減為 mid+1 / mid-1。'
+      hint: '當區間只剩 1 格 (left == right) 仍須檢查，故條件為 left <= right；a[mid] < key 時目標在右半區。',
+      solutionHtml: '(1) <code>left <= right</code>，(2) <code>(left + right) / 2</code>，(3) <code>left = mid + 1</code>，(4) <code>right = mid - 1</code>。',
+      explain: '二分搜尋每次排除一半區間：a[mid] < key 捨棄左半部（left = mid + 1），否則捨棄右半部（right = mid - 1）。'
     }),
-    6: () => makeBinarySearchTracePuzzle(),
-    7: () => ({
-      type: 'choice',
-      title: '二維陣列作為函式參數規則',
-      prompt: '欲將 int score[4][5] 傳入函式 calc，下列哪一個函式參數宣告「合法」？',
+
+    8: () => ({
+      type: 'multi-choice',
+      multiBadge: '請勾選所有「正確」的敘述',
+      title: '二分搜尋與循序搜尋觀念總檢（7 選複選題）',
+      prompt: '關於線性（循序）搜尋與二分搜尋法（Binary Search），下列哪些敘述「正確」？（複選）',
+      mockTitle: '複選題：線性搜尋與二分搜尋觀念',
+      mockPrompt: '請勾選所有正確的敘述（多選或漏選皆不給分）。',
       options: [
-        'void calc(int a[][5], int rows)',
-        'void calc(int a[4][], int cols)',
-        'void calc(int a[][], int r, int c)',
-        'void calc(int a[5][4])'
+        '使用二分搜尋法之前，陣列資料必須已經排序完成',
+        '若陣列尚未排序，可以直接使用線性（循序）搜尋',
+        '對 n 筆已排序資料做二分搜尋，最壞情況的最多比較次數為 ⌊log₂ n⌋ + 1',
+        '對 1023 筆已排序資料做二分搜尋，最多需要比較 10 次',
+        '對 1023 筆資料做線性搜尋，最壞情況需要比較 1023 次',
+        '若二分搜尋把迴圈條件誤寫成 while (left < right)，可能漏檢最後一個元素而誤判找不到',
+        '二分搜尋法每次比較只能刪去 1 個元素，因此速度與線性搜尋相同'
       ],
-      answer: 0,
-      hint: 'C 語言計算二維陣列位址需要知道每列有幾個元素（第二維行的個數）。',
-      solutionHtml: '答案：(A) <code>void calc(int a[][5], int rows)</code>。二維陣列傳入函式時，第一維可省略，但<strong>第二維（行數）必須明確填寫</strong>。',
-      explain: '編譯器計算 a[i][j] 位址需乘上第二維寬度，故第二維不可留空。'
+      answers: [0, 1, 2, 3, 4, 5],
+      hint: '仔細檢查每一個敘述：只有最後一項（每次刪去一半而非 1 個）明顯錯誤！1023 = 2^10 - 1，⌊log₂ 1023⌋ + 1 = 9 + 1 = 10 次！',
+      solutionHtml: '正確答案：<strong>A、B、C、D、E、F</strong>（僅 G 錯誤，二分搜尋每次排除「一半」元素）。',
+      explain: '教授在 Ch6 p.53–56 特別強調：1023 筆最多 10 次、1048576 (2²⁰) 筆最多 20 次、10 億筆最多 30 次！'
     }),
-    8: () => makeMatMulPuzzle(false),
-    9: () => makeAdjMatrixPuzzle(4),
-    10: () => ({
+
+    9: () => ({
       type: 'code-blank',
-      title: '矩陣相乘三層迴圈實作（無提示大師）',
-      prompt: '完成 A[p][q] 與 B[q][r] 相乘存入 C[p][r] 的核心三層迴圈程式碼。',
-      mockTitle: '矩陣相乘三層迴圈實作',
-      mockPrompt: '補完計算矩陣乘積 C[p][r] = A[p][q] × B[q][r] 之迴圈程式。',
+      title: '程式填空：傳遞二維陣列的單列〈產品銷售表〉（Ch6 講義 p.66–67 原題）',
+      prompt: 'a[3][5] 存 3 位銷售員各 5 項產品的銷量，price[5] 存單價。請補完 total 函式、max_sale 參數宣告與呼叫 total 的寫法。',
+      mockTitle: '程式填空：二維陣列與單列傳遞',
+      mockPrompt: '補完計算每位銷售員總金額與最高銷售額函式的 3 處空白。',
       code:
-`for (int i = 0; i < p; i++) {
-    for (int j = 0; j < r; j++) {
-        C[i][j] = __BLANK_0__;
-        for (int k = 0; k < __BLANK_1__; k++) {
-            C[i][j] += __BLANK_2__;
+`int total(int row[], int price[]) {
+    int sum = 0;
+    for (int i = 0; i < 5; i++)
+        sum += __BLANK_0__;
+    return sum;
+}
+void max_sale(int __BLANK_1__, int sum[]) {
+    int max_id = 0;
+    for (int i = 1; i < 3; i++)
+        if (sum[i] > sum[max_id]) max_id = i;
+    printf("銷售員%d最高:%d\\n", max_id + 1, sum[max_id]);
+}
+int main() {
+    int a[3][5] = {{33,32,56,45,33},{73,38,68,45,52},{43,55,32,67,61}};
+    int price[5] = {12, 16, 10, 14, 15}, sum[3];
+    for (int i = 0; i < 3; i++)
+        sum[i] = total(__BLANK_2__);
+    max_sale(a, sum);
+    return 0;
+}`,
+      tokens: ['row[i] * price[i]', 'a[][5]', 'a[i], price', 'a[3][]', 'a, price', 'a[i][5], price'],
+      blanks: [
+        { accept: ['row[i]*price[i]', 'price[i]*row[i]'], width: 18 },
+        { accept: ['a[][5]', 'a[3][5]'], width: 12 },
+        { accept: ['a[i],price'], width: 14 }
+      ],
+      hint: '二維陣列 a[3][5] 的第 i 列就是一個一維陣列 a[i]！傳整個二維陣列給函式時必須標明第二維 [5]。',
+      solutionHtml: '(1) <code>row[i] * price[i]</code>，(2) <code>a[][5]</code>，(3) <code>a[i], price</code>。',
+      explain: 'Ch6 經典考法：把二維陣列的一整列 a[i] 傳給接收一維陣列的 int row[] 函式！'
+    }),
+
+    10: () => ({
+      type: 'multi-choice',
+      multiBadge: '請勾選所有「合法且正確」的敘述',
+      title: '二維陣列宣告、初始化與函式參數（6 選複選題）',
+      prompt: '關於 C 語言二維陣列，下列哪些寫法或敘述是「合法且正確」的？（複選）',
+      mockTitle: '複選題：二維陣列語法與記憶體規則',
+      mockPrompt: '請勾選所有合法且正確的二維陣列寫法或敘述。',
+      options: [
+        '函式原型寫成 void func(int a[][4]); 是合法的',
+        '函式原型寫成 void func(int a[3][]); 是合法的',
+        '函式原型寫成 void func(int a[][]); 是合法的',
+        '宣告 int m[][3] = {{1, 2}, {3, 4, 5}}; 合法，編譯器會自動推論列數為 2，且 m[0][2] 為 0',
+        '宣告 int m[2][3] = {1, 2, 3, 4}; 則 m[1][0] 的值為 4，m[1][2] 的值為 0',
+        '編譯器需要知道第二維（行數）大小，才能計算出跳過一列要跨過幾個元素'
+      ],
+      answers: [0, 3, 4, 5],
+      hint: '二維陣列「只能省略第一維（列數）」，絕對不可省略第二維（行數）！',
+      solutionHtml: '正確答案：<strong>A、D、E、F</strong>。<br>B 與 C 皆省略了第二維（行數），編譯器無法算出列偏移量，會直接編譯錯誤。',
+      explain: '傳遞或初始化二維陣列時，第一維可留空，第二維（每列幾個元素）必須明確寫出。'
+    }),
+
+    11: () => make2DLoopTracePuzzle(),
+
+    12: () => ({
+      type: 'code-blank',
+      title: '程式填空：最大列和與主對角線總和（Ch6 講義 p.80 原題）',
+      prompt: '補完 4×4 二維陣列函式 Max_Rowsum（計算每列之和並回傳最大值）與 Diagonal_sum（計算左上右下對角線總和）。',
+      mockTitle: '程式填空：Max_Rowsum 與 Diagonal_sum',
+      mockPrompt: '補完 4×4 矩陣之最大列和與主對角線和函式。',
+      code:
+`int Max_Rowsum(int __BLANK_0__) {
+    int i, j, s, max = -2147483648;
+    for (i = 0; i < 4; i++) {
+        s = 0;
+        for (j = 0; j < 4; j++)
+            s = s + __BLANK_1__;
+        if (s > max) max = s;
+    }
+    return max;
+}
+int Diagonal_sum(int a[][4]) {
+    int s = 0, i;
+    for (i = 0; i < 4; i++)
+        s = s + __BLANK_2__;
+    return s;
+}`,
+      tokens: ['a[][4]', 'a[i][j]', 'a[i][i]', 'a[4][]', 'a[j][i]', 'a[i][3 - i]'],
+      blanks: [
+        { accept: ['a[][4]', 'a[4][4]'], width: 12 },
+        { accept: ['a[i][j]'], width: 12 },
+        { accept: ['a[i][i]'], width: 12 }
+      ],
+      hint: '列和累加第 i 列的每個元素 a[i][j]；左上到右下主對角線則是列與行索引相同 a[i][i]。',
+      solutionHtml: '(1) <code>a[][4]</code>，(2) <code>a[i][j]</code>，(3) <code>a[i][i]</code>。',
+      explain: 'Max_Rowsum 外迴圈控制列 i、內迴圈累加 a[i][j]；左上右下對角線只需單層迴圈累加 a[i][i]。'
+    }),
+
+    13: () => ({
+      type: 'output-input',
+      subkind: 'debug',
+      title: '找錯改錯：二維陣列參數與迴圈越界錯誤',
+      prompt: '下方程式試圖計算 3×4 陣列所有元素總和，但存在 2 處嚴重錯誤（1 處編譯錯誤、1 處陣列越界）。請指出行號並寫出正確修正。',
+      mockTitle: '找錯與改錯：二維陣列函式與索引越界',
+      mockPrompt: '找出編譯錯誤與越界錯誤所在行號並寫出修正敘述。',
+      code:
+`int sumMatrix(int a[3][]) {
+    int total = 0;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j <= 4; j++) {
+            total += a[i][j];
+        }
+    }
+    return total;
+}`,
+      fields: [
+        { label: '(1) 造成「編譯錯誤」的行號是第幾行？', accept: ['1'], mode: 'num', placeholder: '行號' },
+        { label: '(2) 將該行函式標頭修正為合法寫法（每列 4 個元素）', accept: ['int sumMatrix(int a[][4]) {', 'int sumMatrix(int a[][4])', 'int sumMatrix(int a[3][4]) {', 'int sumMatrix(int a[3][4])'], mode: 'code', placeholder: '例如 int sumMatrix(int a[][4])' },
+        { label: '(3) 造成「陣列越界」的行號是第幾行？', accept: ['4'], mode: 'num', placeholder: '行號' },
+        { label: '(4) 修正第 4 行迴圈條件（僅寫條件式，如 j < ...）', accept: ['j < 4', 'j <= 3'], mode: 'code', placeholder: '例如 j < 4' }
+      ],
+      hint: '二維陣列參數不可省第二維（應寫 a[][4] 或 a[3][4]）；每列 4 個元素的合法索引為 0, 1, 2, 3（j < 4）。',
+      solutionHtml: '(1) 第 <code>1</code> 行；(2) <code>int sumMatrix(int a[][4])</code>；(3) 第 <code>4</code> 行；(4) <code>j < 4</code>。',
+      explain: '紙筆改錯最常埋的兩個陣列雷：二維參數漏寫行數、迴圈寫成 <= N 導致越界存取 a[i][N]。'
+    }),
+
+    14: () => ({
+      type: 'code-blank',
+      title: '程式填空：p×q 與 q×r 矩陣相乘函式（Ch6 講義 p.87 原題）',
+      prompt: '補完一般維度矩陣相乘 mult(A, B, C)，其中 A 為 p×q、B 為 q×r、結果 C 為 p×r。',
+      mockTitle: '程式填空：一般維度矩陣相乘 mult()',
+      mockPrompt: '已知 A 為 p×q、B 為 q×r、C 為 p×r，補完三重迴圈邊界與累加公式。',
+      code:
+`#define p 2
+#define q 3
+#define r 4
+void mult(int A[][q], int B[][r], int C[][r]) {
+    int i, j, k;
+    for (i = 0; i < __BLANK_0__; i++) {
+        for (j = 0; j < __BLANK_1__; j++) {
+            C[i][j] = 0;
+            for (k = 0; k < __BLANK_2__; k++) {
+                C[i][j] += __BLANK_3__;
+            }
         }
     }
 }`,
+      tokens: ['p', 'r', 'q', 'A[i][k] * B[k][j]', 'A[k][i] * B[j][k]', 'A[i][j] * B[j][k]'],
       blanks: [
-        { accept: ['0'], width: 8 },
+        { accept: ['p'], width: 8 },
+        { accept: ['r'], width: 8 },
         { accept: ['q'], width: 8 },
         { accept: ['A[i][k]*B[k][j]', 'B[k][j]*A[i][k]'], width: 20 }
       ],
-      hint: '每次計算新的一格 C[i][j] 前必須先歸零，內層 k 走訪共同維度 q。',
-      solutionHtml: '(1) <code>0</code>，(2) <code>q</code>，(3) <code>A[i][k] * B[k][j]</code>。',
-      explain: 'C[i][j] 必須先歸零，再以 k 從 0 到 q-1 累加 A[i][k] * B[k][j]。'
+      hint: '結果矩陣 C 為 p×r，故外層 i < p、中層 j < r；內積共用維度為 q，故 k < q，累乘 A[i][k] * B[k][j]。',
+      solutionHtml: '(1) <code>p</code>，(2) <code>r</code>，(3) <code>q</code>，(4) <code>A[i][k] * B[k][j]</code>。',
+      explain: '記憶口訣：C[i][j] 的維度決定外兩層 (p, r)，中間相消的 k 決定最內層 (q) 且寫成 A[i][k] * B[k][j]。'
     }),
-    11: () => ({
-      type: 'code-blank',
-      title: '最大列和與主對角線總和',
-      prompt: '完成計算 N×N 方陣的主對角線和（a[0][0]+a[1][1]+...）以及找出最大列和的程式碼。',
-      mockTitle: '二維方陣列和與主對角線和',
-      mockPrompt: '補完計算 N×N 方陣主對角線和與最大列和之程式碼。',
-      code:
-`int diag = 0, maxRow = -999999;
-for (int i = 0; i < N; i++) {
-    diag += __BLANK_0__;
-    int rowSum = __BLANK_1__;
-    for (int j = 0; j < N; j++) {
-        rowSum += __BLANK_2__;
-    }
-    if (rowSum > maxRow) maxRow = __BLANK_3__;
-}`,
-      blanks: [
-        { accept: ['a[i][i]'], width: 12 },
-        { accept: ['0'], width: 8 },
-        { accept: ['a[i][j]'], width: 12 },
-        { accept: ['rowSum'], width: 12 }
-      ],
-      hint: '主對角線列索引等於行索引；每一列開始前 rowSum 要重新歸零！',
-      solutionHtml: '(1) <code>a[i][i]</code>，(2) <code>0</code>，(3) <code>a[i][j]</code>，(4) <code>rowSum</code>。',
-      explain: '主對角線元素即 a[i][i]；計算各列總和時，rowSum 必須在每列外層迴圈內歸零。'
-    }),
-    12: () => ({
-      type: 'output-input',
-      title: '二分搜尋最大比較次數與樂透二獎判斷',
-      prompt: '回答兩道 Ch6 高頻考題：(1) 陣列有 1023 筆已排序資料，二分搜尋最多比較幾次？(2) 陣列有 2^20 筆資料，最多比較幾次？',
-      mockTitle: '二分搜尋比較次數上限',
-      mockPrompt: '分別填入陣列長度為 1023 筆與 2^20 (=1048576) 筆已排序資料時，二分搜尋之最多比較次數。',
-      fields: [
-        { label: 'n = 1023 最多比較次數', accept: ['10'], mode: 'num' },
-        { label: 'n = 2^20 (= 1048576) 最多比較次數（依講義 ⌊log₂n⌋+1 或 log₂n 取上限，此處填講義標準 21 或 20）', accept: ['20', '21'], mode: 'num' }
-      ],
-      hint: '1023 = 2^10 - 1，⌊log₂(1023)⌋ + 1 = 9 + 1 = 10 次。',
-      solutionHtml: 'n=1023 → <code>10</code> 次；n=2^20 → <code>20</code> 或 <code>21</code> 次。',
-      explain: '二分搜尋最多比較次數為 ⌊log₂n⌋ + 1，n=1023 時為 9+1=10 次。'
-    }),
-    13: () => makeMatMulPuzzle(true),
-    14: () => makeAdjMatrixPuzzle(5),
-    15: () => ({
-      type: 'code-blank',
-      title: '不重複亂數洗牌與樂透二獎判定',
-      prompt: '完成「陣列洗牌產生不重複亂數」與「樂透二獎（4 個一般號＋1 個特別號）」判斷條件。',
-      mockTitle: '陣列洗牌與樂透中獎判定',
-      mockPrompt: '補完陣列洗牌交換與樂透二獎（中 4 一般號且中 1 特別號）之條件式。',
-      code:
-`// 1~49 洗牌交換
-for (int i = 0; i < 49; i++) num[i] = i + 1;
-for (int k = 0; k < 10000; k++) {
-    int p1 = rand() % __BLANK_0__;
-    int p2 = rand() % 49;
-    int t = num[p1]; num[p1] = __BLANK_1__; num[p2] = t;
-}
-// 判斷二獎：4 一般號 + 1 特別號
-if (__BLANK_2__) printf("Second Prize\\n");`,
-      blanks: [
-        { accept: ['49'], width: 8 },
-        { accept: ['num[p2]'], width: 12 },
-        { accept: ['count_general==4&&count_extra==1', 'count_extra==1&&count_general==4'], width: 32 }
-      ],
-      hint: '陣列索引為 0..48 故 mod 49；樂透二獎使用 count_general 與 count_extra 搭配 && 判斷。',
-      solutionHtml: '(1) <code>49</code>，(2) <code>num[p2]</code>，(3) <code>count_general == 4 && count_extra == 1</code>。',
-      explain: '陣列洗牌法保證不重複且效率高；二獎須同時滿足 count_general==4 && count_extra==1。'
-    })
+
+    15: () => makeSortTracePuzzle()
   };
 
   function generateLevel(lv) {
     if (STATIC_LEVELS[lv]) return STATIC_LEVELS[lv]();
-    const pool = [
-      () => makeMatMulPuzzle(true),
-      () => makeAdjMatrixPuzzle(5),
-      () => makeBinarySearchTracePuzzle(),
-      () => makePassByAddressTrace(),
-      STATIC_LEVELS[5],
-      STATIC_LEVELS[10],
-      STATIC_LEVELS[11]
-    ];
-    return pool[(lv - 1) % pool.length]();
+    const pick = lv % 5;
+    if (pick === 0) return makePassArrayTracePuzzle(false);
+    if (pick === 1) return make2DLoopTracePuzzle();
+    if (pick === 2) return makeSortTracePuzzle();
+    if (pick === 3) return STATIC_LEVELS[14]();
+    return STATIC_LEVELS[10]();
   }
 
   function getMockPuzzle(spec) {
     const id = spec && spec.id;
-    if (id === 'matmul_code') return STATIC_LEVELS[10]();
-    if (id === 'matmul_calc') return makeMatMulPuzzle(true);
-    if (id === 'bsearch_code') return STATIC_LEVELS[5]();
-    if (id === 'bsearch_trace') return makeBinarySearchTracePuzzle();
-    if (id === 'adj_matrix') return makeAdjMatrixPuzzle(5);
-    if (id === 'pass_addr') return makePassByAddressTrace();
-    return STATIC_LEVELS[11]();
+    if (id === 'pass_addr') return makePassArrayTracePuzzle(false);
+    if (id === 'max_neg_debug') return STATIC_LEVELS[2]();
+    if (id === 'bsearch_code') return STATIC_LEVELS[7]();
+    if (id === 'bsearch_multi') return STATIC_LEVELS[8]();
+    if (id === 'sales_2d_code') return STATIC_LEVELS[9]();
+    if (id === 'twod_multi') return STATIC_LEVELS[10]();
+    if (id === 'diag_row') return STATIC_LEVELS[12]();
+    if (id === 'matmul_code') return STATIC_LEVELS[14]();
+    if (id === 'sort_trace') return makeSortTracePuzzle();
+    return make2DLoopTracePuzzle();
   }
 
-  const TAGS = ['初始值', '最大值', '排序', '傳位址', '二分程式', '二分追蹤', '2D參數', '矩陣乘', '相鄰矩陣', '三層迴圈', '對角線和', '比較次數', '負數矩陣', '5點圖', '洗牌樂透'];
+  function levelTag(lv) {
+    const tags = {
+      1: '6選複選', 2: '找錯改錯', 3: '輸出追蹤', 4: '程式填空', 5: '程式填空',
+      6: '程式填空', 7: '二分填空', 8: '7選複選', 9: '二維填空', 10: '6選複選',
+      11: '輸出追蹤', 12: '矩陣填空', 13: '找錯改錯', 14: '矩陣相乘', 15: '排序追蹤'
+    };
+    return tags[lv] || '紙筆綜合';
+  }
 
-  window.ArrayModule = E.createModule({
+  const mod = E.createModule({
     id: 'arr',
     containerId: 'subject-arr',
-    title: 'Ch6 數字陣列、矩陣乘法與相鄰矩陣',
-    subtitle: '互動模擬二分搜尋、矩陣相乘與無向圖相鄰矩陣，並從基礎初始值一路闖關到期末考題！',
+    title: 'Ch6 數字陣列與二維矩陣（正課純紙筆）',
+    subtitle: '對齊教授真實紙筆考法：執行結果追蹤、找錯改錯、程式片段挖空填空、多選項複選與核心觀念',
     storageKey: 'cpp_prog_arr_v1',
-    worldNames: ['世界 1：陣列與矩陣實戰（Ch6）', '世界 2：陣列極限強化'],
-    levelTag: lv => TAGS[(lv - 1) % TAGS.length],
+    worldNames: [
+      '世界 1：Ch6 數字陣列與二維矩陣紙筆精選（15 關）',
+      '世界 2：Ch6 無限變體實戰演練'
+    ],
+    levelTag,
     buildSandbox,
     generateLevel,
     getMockPuzzle
   });
+
+  window.ArrayModule = mod;
 })();

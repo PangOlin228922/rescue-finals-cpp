@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>搶救期末考｜程式設計 (C/C++) 互動闖關平台</title>
-  <meta name="description" content="搶救程式設計期末考！涵蓋 Ch6 數字陣列與矩陣、Ch7 字元與字串、Ch8 指標與動態記憶體、Ch9 結構與自我參考、遞迴與期末上機實戰及第七模式最高規格模擬訓練。" />
+  <meta name="description" content="搶救程式設計期末考！正課純紙筆（Ch6–Ch9：程式執行結果、找錯改錯、片段挖空填空、多選項複選、觀念題）＋實習上機 8 題實戰與模擬訓練。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Consolas,monospace' font-size='28' font-weight='800' fill='%23ffffff'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -1040,6 +1040,37 @@
     .choice-opt.is-correct .opt-letter { background: #15803d; color: #ffffff; }
     .choice-opt.is-wrong .opt-letter { background: #dc2626; color: #ffffff; }
 
+    /* 多選項複選題橫幅與勾選框 */
+    .multi-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: #f5f3ff;
+      border: 1px solid #c4b5fd;
+      color: #5b21b6;
+      font-size: 13px;
+      font-weight: 800;
+      align-self: flex-start;
+    }
+
+    .opt-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 24px;
+      font-size: 17px;
+      line-height: 1;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .choice-opt.is-multi.is-selected .opt-check { color: #1d4ed8; }
+    .choice-opt.is-multi.is-correct .opt-check { color: #15803d; }
+    .choice-opt.is-multi.is-wrong .opt-check { color: #dc2626; }
+
     /* 配對下拉列 */
     .match-list { display: flex; flex-direction: column; gap: 10px; }
     .match-row {
@@ -1586,7 +1617,7 @@
     <div class="card subject-nav-card">
       <div class="subject-brand">
         <span>搶救期末考</span>
-        <span class="sub-tag">程式設計 C/C++ 七模式實戰</span>
+        <span class="sub-tag">正課純紙筆 (Ch6–Ch9) ＋ 實習上機</span>
       </div>
       <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
         <button id="btn-subject-arr" class="subject-tab active" role="tab">Ch6 數字陣列</button>
@@ -1594,7 +1625,7 @@
         <button id="btn-subject-ptr" class="subject-tab" role="tab">Ch8 指標追蹤</button>
         <button id="btn-subject-dyn" class="subject-tab" role="tab">Ch8 動態與雙重指標</button>
         <button id="btn-subject-stc" class="subject-tab" role="tab">Ch9 結構與鏈結</button>
-        <button id="btn-subject-lab" class="subject-tab" role="tab">上機實戰＆遞迴</button>
+        <button id="btn-subject-lab" class="subject-tab" role="tab">實習上機＋紙筆</button>
         <button id="btn-subject-mock" class="subject-tab mock-tab" role="tab">模擬訓練</button>
       </div>
       <div id="auth-nav-area" class="auth-nav-area"></div>
@@ -1633,19 +1664,19 @@
     <div id="subject-mock" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
       <div class="card mock-hero">
         <div class="mock-hero-head">
-          <h1>模擬訓練（最高規格・無提示盲測）</h1>
+          <h1>模擬訓練（依教授真實考法・無提示盲測）</h1>
           <p>
-            從模式 1～6（Ch6 數字陣列與矩陣、Ch7 字元字串、Ch8 指標追蹤、Ch8 動態配置與雙重指標、Ch9 結構與自我參考、期末上機實戰＆遞迴）中隨機抽取 <strong>1 題最高規格考題</strong>。
-            本模式移除所有提示按鈕、候選字詞庫、標準解答與教學說明，並以盲改方式評分。
+            針對<strong>程式設計正課（純紙筆：給程式寫輸出或改錯、片段挖空填空、5～8 選項多選複選、程式觀念）</strong>與<strong>程式設計實習（上機 8 題核心邏輯＋精簡紙筆）</strong>精選高命中率考題。
+            本模式隱藏提示、詞庫與解答，並採盲改與答對降權抽題，讓您專攻還不熟的題型。
           </p>
         </div>
 
         <div class="mock-rules-list">
-          <span class="mock-rule-chip">跨 6 章節隨機單題抽考</span>
-          <span class="mock-rule-chip">零提示・無候選字庫・無解答</span>
-          <span class="mock-rule-chip">最高難度題庫規格</span>
-          <span class="mock-rule-chip">實戰考場環境干擾資訊</span>
-          <span class="mock-rule-chip">答錯不揭露錯誤位置（自行排查）</span>
+          <span class="mock-rule-chip">執行結果追蹤 / 找錯改錯</span>
+          <span class="mock-rule-chip">程式片段挖空填空</span>
+          <span class="mock-rule-chip">5～8 選項多選複選（一次定勝負）</span>
+          <span class="mock-rule-chip">零提示・無候選詞庫・盲改排查</span>
+          <span class="mock-rule-chip">可分流練正課純紙筆或實習課</span>
         </div>
 
         <div class="mock-stats-grid">
@@ -1672,7 +1703,9 @@
         </div>
 
         <div class="controls-group">
-          <button id="btn-mock-start" type="button" class="btn primary" style="padding:10px 20px;font-size:14.5px;">🎲 立即抽一題開始模擬訓練</button>
+          <button id="btn-mock-start-paper" type="button" class="btn primary" style="padding:10px 18px;font-size:14px;">📝 正課純紙筆模擬（Ch6–Ch9）</button>
+          <button id="btn-mock-start-lab" type="button" class="btn" style="padding:10px 16px;font-size:14px;border-color:#7c3aed;color:#6d28d9;background:#f5f3ff;">💻 實習課模擬（上機＋精簡紙筆）</button>
+          <button id="btn-mock-start" type="button" class="btn" style="padding:10px 16px;font-size:14px;">🎲 全範圍隨機抽題</button>
           <button id="btn-mock-reset-stats" type="button" class="btn danger">重置模擬戰績</button>
         </div>
       </div>
@@ -1791,16 +1824,16 @@
 
   <!-- 模組腳本載入 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
-  <script src="engine.js?v=20261230d"></script>
-  <script src="quiz.js?v=20261230d"></script>
-  <script src="ch6_array.js?v=20261230d"></script>
-  <script src="ch7_string.js?v=20261230d"></script>
-  <script src="ch8_pointer.js?v=20261230d"></script>
-  <script src="ch8_dynmem.js?v=20261230d"></script>
-  <script src="ch9_struct.js?v=20261230d"></script>
-  <script src="final_lab.js?v=20261230d"></script>
-  <script src="mock.js?v=20261230d"></script>
-  <script src="auth.js?v=20261230d"></script>
+  <script src="engine.js?v=20261231e"></script>
+  <script src="quiz.js?v=20261231e"></script>
+  <script src="ch6_array.js?v=20261231e"></script>
+  <script src="ch7_string.js?v=20261231e"></script>
+  <script src="ch8_pointer.js?v=20261231e"></script>
+  <script src="ch8_dynmem.js?v=20261231e"></script>
+  <script src="ch9_struct.js?v=20261231e"></script>
+  <script src="final_lab.js?v=20261231e"></script>
+  <script src="mock.js?v=20261231e"></script>
+  <script src="auth.js?v=20261231e"></script>
   <script>
     (function () {
       'use strict';

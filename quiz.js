@@ -1,17 +1,17 @@
 // =========================================================================
 // 搶救期末考｜程式設計 (C/C++) 過關考點抽考引擎 (StageQuiz)
-// 涵蓋 Ch6 數字陣列、Ch7 字元字串、Ch8 指標與動態記憶體、Ch9 結構與自我參考、遞迴與上機題庫
+// 對齊教授紙筆與實習觀念考點（已移除無向圖相鄰矩陣，補強 Ch6–Ch9 觀念與實習 PDF 陷阱）
 // =========================================================================
 (function () {
   'use strict';
 
   const SUBJECT_META = {
-    arr: { tag: 'Ch6 數字陣列考點抽考' },
-    str: { tag: 'Ch7 字元字串考點抽考' },
-    ptr: { tag: 'Ch8 指標與參數考點抽考' },
+    arr: { tag: 'Ch6 數字陣列觀念抽考' },
+    str: { tag: 'Ch7 字元字串觀念抽考' },
+    ptr: { tag: 'Ch8 指標與參數觀念抽考' },
     dyn: { tag: 'Ch8 動態與雙重指標抽考' },
     stc: { tag: 'Ch9 結構與鏈結串列抽考' },
-    lab: { tag: '期末上機＆遞迴考點抽考' }
+    lab: { tag: '實習上機＆紙筆觀念抽考' }
   };
 
   const BANK = {
@@ -21,21 +21,35 @@
         q: '宣告 int a[5] = {2}; 則 a[1] 的值為何？',
         options: ['0（未指定之元素自動補 0）', '2（複製第一個元素）', '無法預測的垃圾值', '編譯錯誤'],
         answer: 0,
-        explain: '給定部分初始值時，後方未指定元素一律自動補 0。'
+        explain: '給定部分初始值時，後方未指定元素一律自動補 0；切勿以為 int a[6]={1} 會全變 1！'
       },
       {
         sec: 'Ch6 陣列邊界',
         q: '宣告 int a[10]; 若程式不小心存取 a[10]，在 C 語言中會發生什麼事？',
-        options: ['編譯器不會報錯，但執行時期會越界存取（Runtime Error / 未定義行為）', '編譯階段一定會報錯阻止編譯', '系統會自動擴充陣列為 11 格', '固定回傳 0'],
+        options: ['編譯器通常不會報錯，但執行時期會越界存取（未定義行為）', '編譯階段一定會報錯阻止編譯', '系統會自動擴充陣列為 11 格', '固定回傳 0'],
         answer: 0,
         explain: 'C 語言不對陣列索引做邊界檢查，a[0..9] 之外的 a[10] 屬越界錯誤。'
       },
       {
-        sec: 'Ch6 二分搜尋法',
-        q: '使用二分搜尋法（Binary Search）搜尋陣列前，資料必須滿足什麼前提？',
-        options: ['陣列資料必須已經排序完成', '陣列長度必須是 2 的次方', '陣列中不能包含負數', '陣列必須是二維陣列'],
+        sec: 'Ch6 求最大值陷阱（講義 p.10）',
+        q: '找陣列最大值時若把初值寫成 int max = 0;，在什麼情況下會算出錯誤答案？',
+        options: ['當陣列裡所有元素都是負數時（會錯印出 0）', '當陣列裡有 0 的時候', '當陣列長度為奇數時', '永遠不會出錯'],
         answer: 0,
-        explain: '二分搜尋依賴大小順序捨棄一半區間，因此資料必須先排序！'
+        explain: '全負數陣列沒有任何元素 > 0，故 max 會停留在 0！正確寫法是設初值 max = a[0]。'
+      },
+      {
+        sec: 'Ch6 陣列傳參 vs 單一元素傳參（講義 p.43）',
+        q: '呼叫 funcA(a, 5) 與 funcB(a[3]) 時，兩者對主程式陣列 a 的影響為何？',
+        options: ['funcA(a, 5) 傳起始位址會改原陣列；funcB(a[3]) 是傳值不會改原陣列', '兩者都會直接修改主程式的陣列 a', '兩者都不會修改主程式的陣列 a', 'funcB(a[3]) 會編譯錯誤'],
+        answer: 0,
+        explain: '整包傳陣列是傳位址（可修改元素），但傳單一元素 a[3] 只是把整數值複製進去（Call by Value）！'
+      },
+      {
+        sec: 'Ch6 二分搜尋法',
+        q: '對 1023 筆「已排序」資料使用二分搜尋法，最壞情況最多需要比較幾次？',
+        options: ['10 次（⌊log₂ 1023⌋ + 1）', '512 次', '1023 次', '11 次'],
+        answer: 0,
+        explain: '二分搜尋每次排除一半區間：1023 筆最多 10 次，1048576 筆最多 20 次！'
       },
       {
         sec: 'Ch6 二維陣列參數',
@@ -43,13 +57,6 @@
         options: ['第二維（行數 6），例如 int m[][6]', '第一維（列數 3），例如 int m[3][]', '兩個維度都可以留空 int m[][]', '只能用一維 int m[] 接收'],
         answer: 0,
         explain: '編譯器計算 m[i][j] 記憶體偏移需乘上每列元素數（第二維寬度）。'
-      },
-      {
-        sec: 'Ch6 無向圖相鄰矩陣',
-        q: '在無向圖的相鄰矩陣 A[n][n] 中，頂點 i 的分支度（degree）等於什麼？',
-        options: ['第 i 列所有元素的總和（或第 i 行總和）', '矩陣對角線的總和', '整個矩陣所有 1 的總數', 'n - 1'],
-        answer: 0,
-        explain: '無向圖 A[i][j]=1 代表 i 與 j 相連，故第 i 列總和即為頂點 i 連接的邊數（分支度）。'
       }
     ],
     str: [
@@ -62,17 +69,17 @@
       },
       {
         sec: 'Ch7 fgets 與 gets',
-        q: '用 fgets(a, 20, stdin) 讀入 "cat" 後按 Enter，為何 strlen(a) 等於 4？',
+        q: '用 fgets(a, 10, stdin) 讀入 "Hi, Jo!" 後按 Enter，為何 strlen(a) 等於 8？',
         options: ['因為 fgets 會把換行字元 \\n 也存進字串中', '因為 strlen 會把 \\0 算進去', '因為 fgets 會自動在開頭補一個空白', '因為 EOF 佔 1 byte'],
         answer: 0,
-        explain: 'fgets 保留換行符 \\n，故實作上常寫 if(a[len-1]==\'\\n\') a[len-1]=\'\\0\';。'
+        explain: 'gets 會捨棄 \\n（strlen 為 7），fgets 保留 \\n（strlen 為 8），實作常寫 if(a[len-1]==\'\\n\') a[len-1]=\'\\0\';。'
       },
       {
         sec: 'Ch7 字串比較',
         q: '在 C 語言中，當字串 s1 與 s2 內容完全相同時，strcmp(s1, s2) 回傳值為何？',
         options: ['0', '1', '-1', '字串長度'],
         answer: 0,
-        explain: 'strcmp 逐字元相減，完全相同差值為 0；切勿誤以為回傳 1 (true)！'
+        explain: 'strcmp 逐字元相減，完全相同差值為 0；不可寫 if (s1 == s2)（那是在比位址）！'
       },
       {
         sec: 'Ch7 緩衝區大小',
@@ -82,11 +89,11 @@
         explain: '需保留 1 byte 給結束字元 \\0，剩餘 6 bytes ÷ 3 = 2 個中文字。'
       },
       {
-        sec: 'Ch7 C++ string',
-        q: '在 C++ 中，string s = "ABCDEF"; 則 s.substr(2, 3) 的結果為何？',
-        options: ['"CDE"（從索引 2 開始取長度 3）', '"CD"（從索引 2 取到索引 3）', '"BCD"', '"CDEF"'],
+        sec: 'Ch7 C++ string 轉換（講義 p.96）',
+        q: '在 C++ 中，已知 char cstr[20] = "hi"; string s = "ok"; 下列哪個指派「會編譯錯誤」？',
+        options: ['cstr = s;（將 string 直接指定給字元陣列）', 's = cstr;（將字元陣列指定給 string）', 's = s + "!";', 's[0] = \'O\';'],
         answer: 0,
-        explain: 'C++ string::substr(pos, len) 的第二個參數是「字元長度」，不是結束索引！'
+        explain: 'C 字串可指定給 C++ string（s = cstr 合法），但不可把 string 直接指定給 char[]！'
       }
     ],
     ptr: [
@@ -96,6 +103,13 @@
         options: ['兩者完全相等（皆為 8 bytes）', 'sizeof(int *) 是 sizeof(char *) 的 4 倍', 'sizeof(char *) 永遠為 1 byte', '視所指陣列長度而定'],
         answer: 0,
         explain: '所有型別的指標本身都是儲存記憶體位址，故大小完全相同；只有 sizeof(*p) 才不同。'
+      },
+      {
+        sec: 'Ch8 指標宣告陷阱',
+        q: '宣告 int *p1, p2; 後，變數 p1 與 p2 的資料型別分別為何？',
+        options: ['p1 是 int 指標，p2 是一般 int 變數', 'p1 與 p2 都是 int 指標', 'p1 是一般 int 變數，p2 是 int 指標', '編譯錯誤'],
+        answer: 0,
+        explain: '* 只會結合緊鄰其後的單一變數名稱！若都要宣告為指標須寫 int *p1, *p2;。'
       },
       {
         sec: 'Ch8 參數傳遞三法',
@@ -112,7 +126,7 @@
         explain: '指標加 k 等於位址增加 k × sizeof(*pd) = 3 × 8 = 24 → 2024。'
       },
       {
-        sec: 'Ch8 陣列與指標',
+        sec: 'Ch8 括號優先權',
         q: '已知 int a[5] = {10, 20, 30, 40, 50}; 則 (*a + 2) 與 *(a + 2) 的值各為何？',
         options: ['(*a + 2) = 12，*(a + 2) = 30', '兩者皆為 30', '兩者皆為 12', '(*a + 2) = 30，*(a + 2) = 12'],
         answer: 0,
@@ -128,55 +142,55 @@
     ],
     dyn: [
       {
-        sec: 'Ch8 動態配置標頭檔',
-        q: '使用 malloc() 與 free() 函式時，應該引入哪一個標準標頭檔？',
-        options: ['<stdlib.h>', '<string.h>', '<ctype.h>', '<math.h>'],
+        sec: 'Ch8 動態配置規則',
+        q: '關於 malloc() 與 free()，下列敘述何者「錯誤」？',
+        options: ['可以用 free() 釋放以 int a[10]; 宣告的靜態陣列', '使用 malloc 與 free 需引入 <stdlib.h>', '系統記憶體不足時 malloc 會回傳 NULL', '配置完畢用完應呼叫 free 避免 Memory Leak'],
         answer: 0,
-        explain: '動態記憶體配置函式 malloc / calloc / realloc / free 皆定義於 <stdlib.h>。'
+        explain: 'Ch8 p.55 紅字提醒：靜態配置的記憶體絕對不能用 free() 釋放！'
       },
       {
-        sec: 'Ch8 懸置指標',
-        q: '為何函式不可寫 int* f() { int m = 5; return &m; }？',
+        sec: 'Ch8 懸置指標（講義 p.76）',
+        q: '為何函式不可寫 int* Sum(int n) { int m = 0; ... return &m; }？',
         options: ['區域變數 m 隨函式結束被回收，回傳其位址會變成懸置指標（Dangling Pointer）', 'C 語言禁止函式回傳指標型別', 'int 變數沒有記憶體位址', '編譯器會強制轉成 void*'],
         answer: 0,
-        explain: '區域變數位於堆疊 (Stack)，函式返回即失效；需改用 malloc 或傳入外部指標。'
+        explain: '區域變數位於堆疊 (Stack)，函式返回即失效；需改用 malloc 或直接傳值回傳。'
       },
       {
         sec: 'Ch8 指標陣列 vs 二維陣列',
-        q: 'char *name[4] = {"Rat","Tiger","Ox","Horse"}; 與 char arr[4][6] 相比，下列何者正確？',
-        options: ['name[0] = "Cat"; 合法，但 name[0][0] = \'C\'; 會修改唯讀字串常數而錯誤', '兩者皆可直接修改 name[0][0] = \'C\'', 'char *name[4] 必須把所有字串放在完全連續的記憶體中', '排序時 char *name[4] 必須用 strcpy 搬移字串內容'],
+        q: 'const char *b[3] = {"hello", "welcome", "fine"}; 下列何者「合法」？',
+        options: ['b[0] = "apple";（更換指標指向）', 'b[2][1] = \'x\';（修改字串常數內單一字元）', 'free(b);', 'sizeof(b) 等於三個字串總字元數'],
         answer: 0,
-        explain: '指標陣列指向字串常數，不可改動字元內容，但可更換指標指向且排序時僅需交換指標！'
+        explain: '指標陣列指向唯讀字串常數不可改字元，但可更換指標指向！'
+      },
+      {
+        sec: 'Ch8 雙重指標改外部指標（講義 p.111）',
+        q: '想在副函式 change() 內讓 main() 的指標 int *p 改指向別的變數，change 的參數型別應宣告為何？',
+        options: ['int **q（並在呼叫端傳入 &p）', 'int *q（並在呼叫端傳入 p）', 'int q（並在呼叫端傳入 *p）', 'void *q'],
+        answer: 0,
+        explain: '傳入單一指標 p 只是複製位址值，改 q = &b 不影響外部 p；必須傳入 &p 並以 int **q 接收！'
       },
       {
         sec: 'Ch8 二維動態陣列釋放',
         q: '釋放雙重指標動態配置的二維陣列 int **a（共 rows 列），正確順序為何？',
         options: ['先用迴圈 free(a[i]) 釋放每一列，最後才 free(a)', '先 free(a)，再用迴圈 free(a[i])', '只需要呼叫一次 free(a) 系統就會全部回收', '呼叫 free(**a)'],
         answer: 0,
-        explain: '若先 free(a) 會遺失所有列的指標造成 Memory Leak，必須由內而外釋放！'
-      },
-      {
-        sec: 'Ch8 二維指標表示法',
-        q: '已知 int num[3][4]; 下列哪一個表示式等價於 &num[2][1]（元素位址）？',
-        options: ['*(num + 2) + 1', '*(*(num + 2) + 1)', 'num + 2 + 1', '*(num + 2 + 1)'],
-        answer: 0,
-        explain: '*(num+i) 等價 num[i]，再加 j 即 &num[i][j]；再多加一層 * 才是值 num[i][j]。'
+        explain: '若先 free(a) 會遺失所有列指標導致 Use-After-Free 與 Memory Leak，必須由內而外釋放！'
       }
     ],
     stc: [
       {
-        sec: 'Ch9 結構指標運算子',
-        q: '已知 struct Node *p; 下列哪種寫法存取成員 data 會「編譯錯誤」？',
-        options: ['*p.data', 'p->data', '(*p).data', '(&(*p))->data'],
+        sec: 'Ch9 結構指標運算子（講義 p.20）',
+        q: '已知 struct data *st; 下列哪種寫法存取成員 math 會「編譯錯誤」？',
+        options: ['*st.math', 'st->math', '(*st).math', '(&(*st))->math'],
         answer: 0,
-        explain: '點運算子 . 優先權高於 *，*p.data 會被解讀為 *(p.data) 而報錯！'
+        explain: '點運算子 . 優先權高於 *，*st.math 會被解讀為 *(st.math) 而報錯！'
       },
       {
-        sec: 'Ch9 自我參考結構',
+        sec: 'Ch9 自我參考結構（講義 p.25）',
         q: '關於自我參考結構（Self-Referential Structure），下列何者正確？',
-        options: ['結構內不可包含自身實體成員，只能包含指向自身結構型別的指標（如 struct node *next）', '結構內可以直接宣告 struct node next; 實體成員', '自我參考結構無法搭配 malloc 使用', '自我參考結構只能有兩個節點'],
+        options: ['結構內不可包含自身實體成員，只能包含指向自身結構型別的指標（如 struct node *next）', '結構內可以直接宣告 struct node next; 實體成員', '自我參考結構無法搭配 malloc 使用', '走訪節點時可直接寫 cur++ 移到下一節點'],
         answer: 0,
-        explain: '包含自身實體會導致結構大小無限遞迴，故必須使用指標 struct node *next。'
+        explain: '包含自身實體會導致結構大小無限遞迴，故必須使用指標 struct node *next，走訪須用 cur = cur->next。'
       },
       {
         sec: 'Ch9 結構複製與比較',
@@ -186,8 +200,8 @@
         explain: 'C 語言允許同型別結構直接用 = 指派複製，但不支援直接用 == 比較，必須逐欄位比對。'
       },
       {
-        sec: 'Ch9 scanf 與結構指標',
-        q: '若 pNPC 為指向 struct CharacterInfo { int iHP; char name[20]; } 的指標，使用 scanf 讀入 iHP 應怎麼寫？',
+        sec: 'Ch9 scanf 與結構指標（講義 p.30）',
+        q: '若 pNPC 為指向 struct CharacterInfo { int iHP; char cName[20]; } 的指標，使用 scanf 讀入 iHP 應怎麼寫？',
         options: ['scanf("%d", &pNPC->iHP);', 'scanf("%d", pNPC->iHP);', 'scanf("%d", *pNPC->iHP);', 'scanf("%d", &pNPC.iHP);'],
         answer: 0,
         explain: '-> 優先權高於 &，&pNPC->iHP 取得成員 iHP 的位址。'
@@ -195,32 +209,39 @@
     ],
     lab: [
       {
-        sec: '期末上機・遞迴次方',
-        q: '撰寫遞迴函式計算 x^y（y >= 0）時，最關鍵的終止條件（Base Case）為何？',
-        options: ['if (y == 0) return 1;', 'if (x == 0) return 1;', 'if (y == 1) return 0;', 'if (y < 0) return x;'],
+        sec: '實習題 2・動態字串數字和',
+        q: '官方實習題 2 測資輸入 "23*T6 &62% r75" 要求輸出 31，程式應如何計算？',
+        options: ['用指標走訪每個字元，遇到 \'0\'~\'9\' 就累加單一數字 (*p - \'0\')', '把連續數字組合成 23+6+62+75 相加', '直接對字串呼叫 atoi()', '只加偶數索引的字元'],
         answer: 0,
-        explain: 'y 每次減 1 最終會降到 0，當 y == 0 時回傳 1 才能正確終止遞迴。'
+        explain: '2+3+6+6+2+7+5 = 31！且題目規定主程式必須 malloc、副函式必須用指標運算。'
       },
       {
-        sec: '期末上機・GCD 遞迴',
+        sec: '實習題 2・清換行陷阱',
+        q: '用 scanf("%d", &n) 讀入長度後，若緊接著要讀入含空白的一行字串，必須先做什麼處理？',
+        options: ['呼叫 getchar() 吃掉殘留的換行字元 \\n', '立即呼叫 free()', '把 n 減 1', '不需任何處理'],
+        answer: 0,
+        explain: 'scanf("%d") 會把換行符留在緩衝區，不先吃掉會導致後續 gets/fgets 直接讀到空行！'
+      },
+      {
+        sec: '實習題 6・遞迴次方',
+        q: '呼叫遞迴函式 power(6, 3)（終止條件為 y == 0 回傳 1），power() 總共會被呼叫幾次？',
+        options: ['4 次（y = 3, 2, 1, 0）', '3 次', '6 次', '7 次'],
+        answer: 0,
+        explain: '從 y=3 遞減至 y=0 共進入函式 y + 1 = 4 次。'
+      },
+      {
+        sec: '實習題 7・GCD 遞迴',
         q: '歐幾里得輾轉相除法遞迴式 gcd(p, q)：當 p % q != 0 時，下一步應遞迴呼叫什麼？',
         options: ['gcd(q, p % q)', 'gcd(p, q % p)', 'gcd(p - 1, q - 1)', 'gcd(p / q, q)'],
         answer: 0,
         explain: '輾轉相除法核心定理：gcd(p, q) = gcd(q, p % q)，直到餘數為 0 回傳 q。'
       },
       {
-        sec: '期末上機・動態字串總和',
-        q: '用 scanf("%d", &n) 讀入長度後，若緊接著要讀入含空白的一行字串，必須先做什麼處理？',
-        options: ['呼叫 getchar()（或 cin.get()）吃掉殘留的換行字元 \\n', '立即呼叫 free()', '把 n 減 1', '不需任何處理'],
-        answer: 0,
-        explain: 'scanf("%d") 會把換行符留在緩衝區，不先吃掉會導致後續 gets/fgets/getline 直接讀到空行！'
-      },
-      {
-        sec: '期末上機・大數 11 倍數',
-        q: '為何 CPE 10460（You can say 11）最多 1000 位數的輸入不能用 long long 讀入？',
+        sec: '實習題 8・大數 11 倍數',
+        q: '為何 CPE 10460（11 的倍數）最多 1000 位數的輸入不能用 long long 讀入？',
         options: ['64 位元 long long 最多只能表示約 19 位十進位數字，超過會溢位（Overflow）', 'scanf 不支援 %lld', 'long long 不能做 % 11 運算', '11 的倍數只能用浮點數算'],
         answer: 0,
-        explain: 'long long 上限約 9.22 × 10^18（19 位數），大數必須以 char 陣列讀入逐位處理。'
+        explain: '大數必須以 char a[1001] 讀入，再逐字元轉成 a[i] - \'0\' 累加奇偶位差！'
       }
     ]
   };
@@ -254,7 +275,7 @@
     expEl.className = `quiz-explain ${isPerfect ? 'ok' : 'bad'}`;
     expEl.textContent = isPerfect
       ? '太棒了！這關的核心觀念與陷阱都已完全掌握，繼續往下一關邁進！'
-      : '剛才答錯的觀念務必記起來，期末考很常出這些細節陷阱！';
+      : '剛才答錯的觀念務必記起來，教授紙筆考很常出這些細節陷阱！';
 
     optsEl.innerHTML = '';
     const actionsWrap = document.createElement('div');
@@ -318,7 +339,6 @@
       closeBtn.textContent = '關閉';
     }
 
-    // 打亂選項順序同時追蹤正解
     const indexed = item.options.map((text, origIdx) => ({ text, isRight: origIdx === item.answer }));
     for (let i = indexed.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
