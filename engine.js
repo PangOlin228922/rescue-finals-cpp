@@ -21,6 +21,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function getLobbyUrl() {
+    if (window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) {
+      return '../../搶救期末考大廳/index.html';
+    }
+    return 'https://pangolin228922.github.io/rescue-finals-hub/';
+  }
+
   // 清除不可見字元（零寬字元、BOM、NBSP、全形空白與非換行控制字元）
   function stripInvisible(str) {
     return String(str == null ? '' : str)
@@ -323,6 +330,7 @@
               <span class="star-counter-pill">★ <span data-role="total-stars">0</span></span>
               <button type="button" class="btn primary" data-role="btn-continue">▶ 挑戰第 1 關</button>
               <button type="button" class="btn danger" data-role="btn-reset">重置進度</button>
+              <a class="btn lobby-back-btn" href="${getLobbyUrl()}">← 返回大廳</a>
             </div>
           </div>
           <div class="map-toast" data-role="map-toast"></div>
@@ -432,8 +440,17 @@
       q('[data-role="btn-clear-ans"]').addEventListener('click', () => renderPuzzleBody());
       q('[data-role="btn-next-lv"]').addEventListener('click', () => startLevel(activeLevel + 1));
 
+      const sbPanel = q('[data-role="sandbox-panel"]');
       if (typeof cfg.buildSandbox === 'function') {
-        cfg.buildSandbox(q('[data-role="sandbox-panel"]'));
+        cfg.buildSandbox(sbPanel);
+      }
+      if (sbPanel) {
+        sbPanel.insertAdjacentHTML('afterbegin', `
+          <div class="sandbox-lobby-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid #eceff4;">
+            <span style="font-size:12.5px;font-weight:800;color:var(--text-muted);">自由互動沙盒</span>
+            <a class="btn lobby-back-btn" href="${getLobbyUrl()}">← 返回大廳</a>
+          </div>
+        `);
       }
     }
 
